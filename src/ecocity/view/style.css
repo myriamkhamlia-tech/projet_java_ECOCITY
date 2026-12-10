@@ -1,3 +1,4 @@
+
 .root {
     -fx-background-color: #141414;
     -fx-font-family: "Arial";
@@ -11,6 +12,12 @@
 .titre {
     -fx-text-fill: #BEF264;
     -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.sous-titre {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
 }
 
@@ -28,9 +35,60 @@
     -fx-background-color: #A3E635;
 }
 
+.secondaire {
+    -fx-background-color: #252525;
+    -fx-text-fill: white;
+    -fx-border-color: #444444;
+    -fx-border-radius: 12px;
+}
+
+.secondaire:hover {
+    -fx-background-color: #353535;
+}
+
 .text-field {
     -fx-background-color: white;
     -fx-background-radius: 10px;
     -fx-font-size: 15px;
     -fx-padding: 12px;
+    -fx-text-fill: #141414;
+    -fx-prompt-text-fill: #888888;
+}
+
+.text-field:focused {
+    -fx-border-color: #BEF264;
+    -fx-border-radius: 10px;
+    -fx-border-width: 2px;
+}
+
+.profil-titre {
+    -fx-text-fill: #141414;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.profil-description {
+    -fx-text-fill: #35431F;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+}
+
+.profil-fleche {
+    -fx-text-fill: #141414;
+    -fx-font-size: 28px;
+}
+
+.footer {
+    -fx-text-fill: #888888;
+    -fx-font-size: 12px;
+}
+
+.erreur {
+    -fx-text-fill: #FF7777;
+    -fx-font-size: 14px;
+}
+
+.succes {
+    -fx-text-fill: #BEF264;
+    -fx-font-size: 14px;
 }
