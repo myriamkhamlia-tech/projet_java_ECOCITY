@@ -1,4 +1,3 @@
-
 package ecocity.model;
 
 import java.io.Serializable;
