@@ -1,0 +1,36 @@
+.root {
+    -fx-background-color: #141414;
+    -fx-font-family: "Arial";
+}
+
+.label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+}
+
+.titre {
+    -fx-text-fill: #BEF264;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.button {
+    -fx-background-color: #BEF264;
+    -fx-text-fill: #141414;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-padding: 12px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #A3E635;
+}
+
+.text-field {
+    -fx-background-color: white;
+    -fx-background-radius: 10px;
+    -fx-font-size: 15px;
+    -fx-padding: 12px;
+}
