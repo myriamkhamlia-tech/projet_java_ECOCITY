@@ -48,7 +48,15 @@ public class Zone implements Serializable {
         return motif;
     }
 
-    public void modifier(boolean interdit, LocalTime debut, LocalTime fin, String motif) {
+    public void modifier(boolean interdit, LocalTime debut,
+            LocalTime fin, String motif) {
+
+        if (interdit && (debut == null || fin == null)) {
+            throw new IllegalArgumentException(
+                    "Horaires obligatoires"
+            );
+        }
+
         this.interdit = interdit;
         this.debut = debut;
         this.fin = fin;
@@ -58,7 +66,7 @@ public class Zone implements Serializable {
 
     public boolean estAutorisee(LocalDateTime arrivee, int minutes) {
         if (minutes<=0) {
-            throw new IllegalArgumentException("DurÃ©e invalide");
+            throw new IllegalArgumentException("Duree invalide");
         }
         if (!interdit) {
             return true;
