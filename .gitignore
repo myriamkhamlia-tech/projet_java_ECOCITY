@@ -3,3 +3,5 @@
 .metadata/
 *.class
 *.ser
+# fichiers de sauvegarde locaux
+*.dat

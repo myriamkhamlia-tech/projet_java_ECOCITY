@@ -18,12 +18,20 @@ import javafx.stage.Stage;
 
 import ecocity.controller.ParkingController;
 import ecocity.model.Utilisateur;
+import java.io.File;
+import java.io.IOException;
+
+import javafx.scene.control.Alert;
+import javafx.application.Platform;
+
+import ecocity.service.Sauvegarde;
 
 public class Main extends Application {
 
     private Stage stage;
     private ParkingController controller;
     private Utilisateur utilisateurConnecte;
+    private File fichier = new File("winnparki.dat");
 
 
     @Override
@@ -31,11 +39,40 @@ public class Main extends Application {
 
         this.stage = stage;
 
-        controller = new ParkingController();
+        try {
+
+            if (fichier.exists()) {
+
+                controller = Sauvegarde.charger(fichier);
+
+            } else {
+
+                controller = new ParkingController();
+            }
+
+        } catch (IOException | ClassNotFoundException e) {
+
+            Alert alerte = new Alert(Alert.AlertType.ERROR);
+
+            alerte.setContentText(
+                    "Impossible de charger les donnees."
+            );
+
+            alerte.showAndWait();
+
+            Platform.exit();
+
+            return;
+        }
 
         stage.setTitle("Win Nparki ?");
 
         accueil();
+        stage.setOnCloseRequest(e -> {
+
+            if (!enregistrerDonnees()) {
+
+                e.consume();  }  });
 
         stage.show();
     }
@@ -261,8 +298,14 @@ public class Main extends Application {
                         matricule.getText()
                 );
 
-                resultat.setText("Compte cree avec succes");
+                if (enregistrerDonnees()) {
 
+                    resultat.setText("Compte cree avec succes");
+
+                } else {
+
+                    resultat.setText("Compte cree mais non sauvegarde");
+                }
                 resultat.getStyleClass().remove("erreur");
 
                 resultat.getStyleClass().add("succes");
@@ -525,6 +568,29 @@ public class Main extends Application {
         );
 
         stage.setScene(scene);
+    }
+    
+    
+    public boolean enregistrerDonnees() {
+
+        try {
+
+            Sauvegarde.enregistrer(controller, fichier);
+
+            return true;
+
+        } catch (IOException e) {
+
+            Alert alerte = new Alert(Alert.AlertType.ERROR);
+
+            alerte.setContentText(
+                    "Erreur lors de la sauvegarde."
+            );
+
+            alerte.showAndWait();
+
+            return false;
+        }
     }
 
 
