@@ -34,6 +34,12 @@ public class TestZones {
                 z.estAutorisee(LocalDateTime.of(2026,12,11,7,0),60));
         System.out.println("21h30 - 22h30 autorise : " +
         	    z.estAutorisee(LocalDateTime.of(2026,12,10,21,30),60));
+        try {
+            z.modifier(true, null, LocalTime.of(18, 0), "Test");
+            System.out.println("Horaire null refuse : false");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Horaire null refuse : true");
+        }
 
 	}
 

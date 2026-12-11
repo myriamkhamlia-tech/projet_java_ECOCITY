@@ -72,7 +72,7 @@ public class Zone implements Serializable {
             return true;
         }
         LocalDateTime sortie = arrivee.plusMinutes(minutes);
-        // Commencer la veille pour couvrir les interdictions aprÃ¨s minuit.
+        // Commencer la veille pour couvrir les interdictions apres minuit.
         LocalDate jour = arrivee.toLocalDate().minusDays(1);
         while (!jour.isAfter(sortie.toLocalDate())) {
             LocalDateTime debutInterdiction = jour.atTime(debut);
