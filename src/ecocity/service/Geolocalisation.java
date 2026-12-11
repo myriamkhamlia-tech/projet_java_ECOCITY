@@ -3,28 +3,14 @@ package ecocity.service;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.UUID;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
-
-import java.io.IOException;
-import java.io.ByteArrayInputStream;
-
-import javax.xml.parsers.DocumentBuilderFactory;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.NodeList;
 
 public class Geolocalisation {
 
@@ -34,6 +20,12 @@ public class Geolocalisation {
         public final double longitude;
         public final double precision;
         public final String adresse;
+
+        public Position(double latitude,
+                double longitude, double precision) {
+
+            this(latitude, longitude, precision, "");
+        }
 
         public Position(double latitude,
                 double longitude, double precision,
@@ -46,6 +38,8 @@ public class Geolocalisation {
         }
     }
 
+    // Recuperation de la position du citoyen
+
     public static CompletableFuture<Position> localiser(
             Consumer<String> ouvrir) {
 
@@ -53,14 +47,6 @@ public class Geolocalisation {
                 new CompletableFuture<>();
 
         try {
-
-            String cle =
-                    System.getenv("GOOGLE_MAPS_API_KEY");
-
-            if (cle == null || cle.isBlank()) {
-                throw new IllegalStateException(
-                        "Cle Google Maps non configuree");
-            }
 
             HttpServer serveur = HttpServer.create(
                     new InetSocketAddress("127.0.0.1", 0),
@@ -70,115 +56,58 @@ public class Geolocalisation {
 
             serveur.createContext(chemin, e -> {
 
-                if (!e.getRequestMethod().equals("GET")
-                        || !e.getRequestURI().getPath()
-                                .equals(chemin)) {
+                if (!e.getRequestURI().getPath().equals(chemin)) {
 
                     repondre(e, 404, "Introuvable");
                     return;
                 }
 
-                String q = e.getRequestURI().getRawQuery();
+                if (e.getRequestMethod().equals("GET")) {
 
-                if (q == null) {
+                    repondre(e, 200, page());
+                    return;
+                }
 
-                    repondre(e, 200, """
-                        <!doctype html>
-                        <html lang="fr">
-                        <meta charset="utf-8">
+                if (!e.getRequestMethod().equals("POST")) {
 
-                        <h2>Win Nparki ?</h2>
+                    repondre(e, 405, "Methode non autorisee");
+                    return;
+                }
 
-                        <p>Autorisez votre localisation.
-                        Les coordonnees seront utilisees
-                        pour rechercher votre adresse
-                        avec Google Geocoding.</p>
+                Position p;
 
-                        <button onclick="localiser()">
-                            Autoriser ma position
-                        </button>
+                try {
 
-                        <script>
+                    String donnees = new String(
+                            e.getRequestBody().readNBytes(256),
+                            StandardCharsets.UTF_8);
 
-                        function localiser() {
+                    p = lirePosition(donnees);
 
-                            if (!navigator.geolocation) {
-                                location.search = 'erreur';
-                                return;
-                            }
+                } catch (Exception ex) {
 
-                            navigator.geolocation
-                                .getCurrentPosition(p => {
+                    try {
 
-                                    location.search =
-                                        p.coords.latitude + ',' +
-                                        p.coords.longitude + ',' +
-                                        p.coords.accuracy;
+                        repondre(e, 400,
+                                "Position indisponible");
 
-                                }, e => {
+                    } finally {
 
-                                    location.search = 'erreur';
-
-                                }, {
-                                    enableHighAccuracy: true,
-                                    timeout: 20000,
-                                    maximumAge: 0
-                                });
-                        }
-
-                        </script>
-                        </html>
-                        """);
+                        resultat.completeExceptionally(ex);
+                    }
 
                     return;
                 }
 
                 try {
 
-                    String[] valeurs = q.split(",");
-
-                    if (valeurs.length != 3) {
-                        throw new IllegalArgumentException();
-                    }
-
-                    double lat =
-                            Double.parseDouble(valeurs[0]);
-
-                    double lon =
-                            Double.parseDouble(valeurs[1]);
-
-                    double precision =
-                            Double.parseDouble(valeurs[2]);
-
-                    if (!Double.isFinite(lat)
-                            || !Double.isFinite(lon)
-                            || !Double.isFinite(precision)
-                            || precision < 0
-                            || Math.abs(lat) > 90
-                            || Math.abs(lon) > 180) {
-
-                        throw new IllegalArgumentException();
-                    }
-
                     repondre(e, 200,
-                            "Position recue. Revenez dans Win Nparki.");
+                            "Position recue. "
+                            + "Revenez dans Win Nparki.");
 
-                    resultat.complete(
-                            new Position(lat, lon,
-                                    precision, ""));
+                } finally {
 
-                } catch (Exception ex) {
-
-                    resultat.completeExceptionally(
-                            new IllegalStateException(
-                                    "Position indisponible ou refusee"));
-
-                    try {
-                        repondre(e, 200,
-                                "Localisation indisponible.");
-                    } catch (IOException erreur) {
-                        e.close();
-                    }
+                    resultat.complete(p);
                 }
             });
 
@@ -187,46 +116,69 @@ public class Geolocalisation {
             resultat.orTimeout(90, TimeUnit.SECONDS)
                     .whenComplete((p, ex) -> serveur.stop(0));
 
-            try {
-
-                ouvrir.accept(
-                        "http://127.0.0.1:"
-                        + serveur.getAddress().getPort()
-                        + chemin);
-
-            } catch (Exception ex) {
-
-                resultat.completeExceptionally(ex);
-            }
-
-            return resultat.thenApplyAsync(p -> {
-
-                try {
-
-                    String adresse = adresseGoogle(
-                            p.latitude, p.longitude, cle);
-
-                    return new Position(
-                            p.latitude,
-                            p.longitude,
-                            p.precision,
-                            adresse);
-
-                } catch (Exception ex) {
-
-                    throw new IllegalStateException(
-                            "Adresse indisponible. "
-                            + "Utilisez la saisie manuelle.");
-                }
-            });
+            ouvrir.accept(
+                    "http://127.0.0.1:"
+                    + serveur.getAddress().getPort()
+                    + chemin);
 
         } catch (Exception ex) {
 
             resultat.completeExceptionally(ex);
-
-            return resultat;
         }
+
+        // Recuperation du nom de la rue
+
+        return resultat.thenApplyAsync(p -> {
+
+            String adresse = "";
+
+            if (p.precision <= 500) {
+
+                adresse = Geocodage.rechercherRue(
+                        p.latitude, p.longitude);
+            }
+
+            return new Position(
+                    p.latitude,
+                    p.longitude,
+                    p.precision,
+                    adresse);
+        });
     }
+
+    // Lecture et validation des coordonnees
+
+    private static Position lirePosition(String donnees) {
+
+        String[] valeurs = donnees.split(",");
+
+        if (valeurs.length != 3) {
+
+            throw new IllegalArgumentException(
+                    "Position refusee ou indisponible");
+        }
+
+        double lat = Double.parseDouble(valeurs[0]);
+
+        double lon = Double.parseDouble(valeurs[1]);
+
+        double precision = Double.parseDouble(valeurs[2]);
+
+        if (!Double.isFinite(lat)
+                || !Double.isFinite(lon)
+                || !Double.isFinite(precision)
+                || Math.abs(lat) > 90
+                || Math.abs(lon) > 180
+                || precision < 0) {
+
+            throw new IllegalArgumentException(
+                    "Coordonnees invalides");
+        }
+
+        return new Position(lat, lon, precision);
+    }
+
+    // Envoi d'une reponse au navigateur
 
     private static void repondre(HttpExchange e,
             int statut, String texte) throws IOException {
@@ -235,8 +187,7 @@ public class Geolocalisation {
                 texte.getBytes(StandardCharsets.UTF_8);
 
         e.getResponseHeaders().set(
-                "Content-Type",
-                "text/html; charset=UTF-8");
+                "Content-Type", "text/html; charset=UTF-8");
 
         e.getResponseHeaders().set(
                 "Cache-Control", "no-store");
@@ -247,65 +198,156 @@ public class Geolocalisation {
         e.sendResponseHeaders(statut, corps.length);
 
         try (var flux = e.getResponseBody()) {
+
             flux.write(corps);
         }
     }
 
-    private static String adresseGoogle(
-            double lat, double lon, String cle)
-            throws Exception {
+    // Page web de localisation
 
-        String url =
-                "https://maps.googleapis.com/maps/api/geocode/xml?latlng="
-                + lat + "," + lon
-                + "&language=fr&key="
-                + URLEncoder.encode(
-                        cle, StandardCharsets.UTF_8);
+    private static String page() {
 
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+        return """
+                <!doctype html>
+                <html lang="fr">
+                <head>
 
-        HttpRequest requete =
-                HttpRequest.newBuilder(URI.create(url))
-                        .timeout(Duration.ofSeconds(15))
-                        .GET()
-                        .build();
+                    <meta charset="utf-8">
+                    <title>Win Nparki ?</title>
 
-        HttpResponse<byte[]> reponse =
-                client.send(requete,
-                        HttpResponse.BodyHandlers.ofByteArray());
+                    <style>
 
-        if (reponse.statusCode() != 200) {
+                        body {
+                            background: #141414;
+                            color: white;
+                            font-family: Arial, sans-serif;
+                            text-align: center;
+                            padding: 50px 20px;
+                        }
 
-            throw new IOException("Service indisponible");
-        }
+                        h1 {
+                            color: #BEF264;
+                        }
 
-        DocumentBuilderFactory f =
-                DocumentBuilderFactory.newInstance();
+                        p {
+                            line-height: 1.5;
+                        }
 
-        f.setFeature(
-                "http://apache.org/xml/features/disallow-doctype-decl",
-                true);
+                        button {
+                            background: #BEF264;
+                            color: #141414;
+                            border: none;
+                            border-radius: 12px;
+                            padding: 15px 25px;
+                            font-size: 16px;
+                            font-weight: bold;
+                            cursor: pointer;
+                        }
 
-        f.setExpandEntityReferences(false);
+                        button:disabled {
+                            opacity: 0.6;
+                        }
 
-        Document doc = f.newDocumentBuilder().parse(
-                new ByteArrayInputStream(reponse.body()));
+                        a {
+                            color: #BEF264;
+                        }
 
-        NodeList statuts =
-                doc.getElementsByTagName("status");
+                    </style>
 
-        NodeList adresses =
-                doc.getElementsByTagName("formatted_address");
+                </head>
 
-        if (statuts.getLength() == 0
-                || !statuts.item(0).getTextContent().equals("OK")
-                || adresses.getLength() == 0) {
+                <body>
 
-            throw new IOException("Adresse introuvable");
-        }
+                    <h1>WIN NPARKI ?</h1>
 
-        return adresses.item(0).getTextContent();
+                    <p>Autorisez votre localisation.</p>
+
+                    <p>
+                        Vos coordonnees seront envoyees
+                        a LocationIQ pour rechercher votre rue.
+                        Vous pouvez aussi utiliser la saisie manuelle.
+                    </p>
+
+                    <button id="bouton" onclick="localiser()">
+                        Autoriser ma position
+                    </button>
+
+                    <p id="message"></p>
+
+                    <p>
+                        <a href="https://locationiq.com/"
+                           target="_blank" rel="noopener noreferrer">
+                            Search by LocationIQ.com
+                        </a>
+                        <br>
+                        <a href="https://www.openstreetmap.org/copyright"
+                           target="_blank" rel="noopener noreferrer">
+                            OpenStreetMap contributors
+                        </a>
+                    </p>
+
+                    <script>
+
+                    function envoyer(donnees) {
+
+                        fetch(location.pathname, {
+
+                            method: 'POST',
+                            body: donnees
+
+                        }).then(r => r.text()).then(t => {
+
+                            document.getElementById('message')
+                                .textContent = t;
+
+                        }).catch(() => {
+
+                            document.getElementById('message')
+                                .textContent =
+                                'Retournez dans Win Nparki.';
+                        });
+                    }
+
+                    function localiser() {
+
+                        document.getElementById('bouton')
+                            .disabled = true;
+
+                        document.getElementById('message')
+                            .textContent =
+                            'Localisation en cours...';
+
+                        if (!navigator.geolocation) {
+
+                            envoyer('erreur');
+                            return;
+                        }
+
+                        navigator.geolocation.getCurrentPosition(
+
+                            p => {
+
+                                envoyer(
+                                    p.coords.latitude + ',' +
+                                    p.coords.longitude + ',' +
+                                    p.coords.accuracy
+                                );
+                            },
+
+                            e => envoyer('erreur'),
+
+                            {
+                                enableHighAccuracy: true,
+                                timeout: 20000,
+                                maximumAge: 0
+                            }
+                        );
+                    }
+
+                    </script>
+
+                </body>
+                </html>
+                """;
     }
 }
