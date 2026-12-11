@@ -10,4 +10,5 @@
 	<classpathentry kind="lib" path="C:/javafx/javafx-sdk-25.0.5.1/lib/javafx.controls.jar"/>
 	<classpathentry kind="lib" path="C:/javafx/javafx-sdk-25.0.5.1/lib/javafx.graphics.jar"/>
 	<classpathentry kind="output" path="bin"/>
+	
 </classpath>
