@@ -6,114 +6,201 @@ import java.time.LocalDateTime;
 public class TestParkings {
 
     private static int testsReussis = 0;
+    private static int total = 0;
 
-    private static void verifier(boolean condition, String message) {
+    private static void verifier(
+            boolean condition, String message) {
+
+        total++;
+
         if (condition) {
+
             testsReussis++;
+
             System.out.println("[OK] " + message);
+
         } else {
+
             System.out.println("[ERREUR] " + message);
         }
     }
 
     public static void main(String[] args) {
 
-        System.out.println("=== TESTS ECOCITY ===");
-
-        // Test 1 : Création du parking
         Parking parking = new Parking(
-                "Parking Central", "Tunis Centre",
-                36.8065, 10.1815, 2000
-        );
+                "Parking Central",
+                "Tunis Centre",
+                36.8065,
+                10.1815,
+                2000);
 
-        verifier(parking.getNom().equals("Parking Central"),
-                "Création du parking");
+        Place p1 = new Place(1);
+        Place p2 = new Place(2);
+        Place p3 = new Place(3);
 
-        // Test 2 : Ajout des places
-        Place place1 = new Place(1);
-        Place place2 = new Place(2);
+        parking.ajouterPlace(p1);
+        parking.ajouterPlace(p2);
+        parking.ajouterPlace(p3);
 
-        parking.ajouterPlace(place1);
-        parking.ajouterPlace(place2);
+        verifier(
+                parking.compterLibres() == 3,
+                "Places libres");
 
-        verifier(parking.getPlaces().size() == 2,
-                "Ajout des places");
+        verifier(
+                parking.calculerPrix(60) == 2000,
+                "Prix 1 heure");
 
-        // Test 3 : Compter les places libres
-        verifier(parking.compterLibres() == 2,
-                "Comptage des places libres");
+        verifier(
+                parking.calculerPrix(90) == 3000,
+                "Prix 1h30");
 
-        // Test 4 : Réserver une place
-        verifier(place1.reserver(LocalDateTime.now().plusHours(1)),
-                "Réservation d'une place");
+        verifier(
+                parking.calculerDistanceKm(
+                        36.8065, 10.1815) == 0,
+                "Distance au meme point");
 
-        // Test 5 : Empêcher une deuxième réservation
-        verifier(!place1.reserver(LocalDateTime.now().plusHours(2)),
-                "Protection contre la double réservation");
+        try {
 
-        // Test 6 : Occuper une place
-        verifier(place1.occuper(),
-                "Occupation d'une place");
+            parking.ajouterPlace(new Place(1));
 
-        // Test 7 : Libérer une place
-        place1.liberer();
+            verifier(false,
+                    "Numero de place unique");
 
-        verifier(place1.getEtat() == Place.Etat.LIBRE,
-                "Libération d'une place");
+        } catch (IllegalArgumentException e) {
 
-        // Test 8 : Calcul du prix
-        verifier(parking.calculerPrix(60) == 2000,
-                "Calcul du prix pour une heure");
+            verifier(true,
+                    "Numero de place unique");
+        }
 
-        // Test 9 : Paiement par carte
-        Carte carte = new Carte();
-
-        verifier(carte.payer() && carte.isPaiementEffectue(),
-                "Paiement simulé par carte");
-
-        // Test 10 : Paiement au guichet
-        Guichet guichet = new Guichet();
-
-        verifier(!guichet.payer(),
-                "Paiement au guichet en attente");
-
-        guichet.confirmerPaiement();
-
-        verifier(guichet.payer(),
-                "Confirmation du paiement au guichet");
-
-        // Test 11 : Création d'une réservation
         Citoyen citoyen = new Citoyen(
-                "Karim", "20000000", "1234", "C001"
-        );
-
-        Place place3 = new Place(3);
-        parking.ajouterPlace(place3);
+                "Karim",
+                "20000000",
+                "1234",
+                "C001");
 
         LocalDateTime arrivee = LocalDateTime.now();
 
-        Reservation reservation = new Reservation(
-                1, citoyen, parking, place3,
-                arrivee, 60, new Carte()
-        );
+        Guichet guichet = new Guichet();
 
-        verifier(reservation.getEtat() == Reservation.Etat.RESERVEE,
-                "Création d'une réservation");
+        Reservation r = new Reservation(
+                1, citoyen, parking, p1,
+                arrivee, 60, guichet);
 
-        // Test 12 : Confirmation et entrée
-        verifier(reservation.confirmerPaiement(),
-                "Confirmation de la réservation");
+        verifier(
+                p1.getEtat() == Place.Etat.RESERVEE,
+                "Place bloquee avant paiement");
 
-        verifier(reservation.enregistrerEntree(),
-                "Enregistrement de l'entrée");
+        verifier(
+                !r.confirmerPaiement(),
+                "Guichet en attente");
 
-        // Test 13 : Sortie et fin de réservation
-        verifier(reservation.enregistrerSortie(),
-                "Enregistrement de la sortie");
+        verifier(
+                !r.enregistrerEntree(),
+                "Entree refusee sans paiement");
 
-        verifier(reservation.getEtat() == Reservation.Etat.TERMINEE,
-                "Fin de la réservation");
+        verifier(
+                r.getTicket() == null,
+                "Pas de ticket actif avant entree");
 
-        System.out.println("\nTests réussis : " + testsReussis);
+        try {
+
+            new Reservation(
+                    2, citoyen, parking, p1,
+                    arrivee, 60, new Carte());
+
+            verifier(false,
+                    "Double reservation refusee");
+
+        } catch (IllegalArgumentException e) {
+
+            verifier(true,
+                    "Double reservation refusee");
+        }
+
+        guichet.confirmerPaiement();
+
+        verifier(
+                r.confirmerPaiement() && r.isPayee(),
+                "Paiement confirme");
+
+        verifier(
+                !r.enregistrerEntree(
+                        arrivee.minusMinutes(1)),
+                "Entree avant heure refusee");
+
+        LocalDateTime entreeReelle =
+                arrivee.plusMinutes(20);
+
+        verifier(
+                r.enregistrerEntree(entreeReelle),
+                "Entree validee");
+
+        verifier(
+                r.getTicket().getDateDebut()
+                        .equals(entreeReelle),
+                "Chrono demarre a l'entree reelle");
+
+        verifier(
+                r.getTicket().getDateFin()
+                        .equals(entreeReelle.plusHours(1)),
+                "Duree complete conservee");
+
+        verifier(
+                p1.getHeureFin().equals(
+                        r.getTicket().getDateFin()),
+                "Chrono place et ticket identiques");
+
+        verifier(
+                r.enregistrerSortie() && p1.estLibre(),
+                "Sortie et liberation");
+
+        Reservation r2 = new Reservation(
+                3, citoyen, parking, p2,
+                arrivee, 60, new Carte());
+
+        verifier(
+                r2.confirmerPaiement(),
+                "Paiement carte simule");
+
+        verifier(
+                r2.annuler() && p2.estLibre(),
+                "Annulation et liberation");
+
+        Reservation r3 = new Reservation(
+                4, citoyen, parking, p2,
+                arrivee, 60, new Guichet());
+
+        verifier(
+                r3.annuler() && p2.estLibre(),
+                "Annulation avant paiement");
+
+        verifier(
+                p3.occuperDirectement(
+                        LocalDateTime.now().minusMinutes(1)),
+                "Entree directe");
+
+        verifier(
+                p3.tempsRestant() == 0,
+                "Chrono expire");
+
+        verifier(
+                p3.getEtat() == Place.Etat.OCCUPEE,
+                "Place reste occupee apres expiration");
+
+        p3.liberer();
+
+        verifier(
+                parking.compterLibres() == 3,
+                "Toutes les places liberees");
+
+        System.out.println(
+                "Tests reussis : "
+                + testsReussis + "/" + total);
+
+        if (testsReussis != total) {
+
+            throw new IllegalStateException(
+                    "Des tests ont echoue");
+        }
     }
 }
