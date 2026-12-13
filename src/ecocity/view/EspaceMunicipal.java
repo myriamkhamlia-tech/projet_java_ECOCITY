@@ -1,19 +1,22 @@
+
 package ecocity.view;
 
 import ecocity.controller.ParkingController;
 import ecocity.model.Utilisateur;
 import ecocity.model.Zone;
+import ecocity.service.Geocodage;
 
 import java.time.LocalTime;
 import java.time.DateTimeException;
+import java.util.ArrayList;
+import java.util.Optional;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-
-import java.util.Optional;
 
 public class EspaceMunicipal {
 
@@ -36,7 +39,7 @@ public class EspaceMunicipal {
     public void afficher() {
 
         if (agent == null
-                || !agent.getRole().equals("Baladiya")) {
+                || !"Baladiya".equals(agent.getRole())) {
 
             navigation.deconnexion();
 
@@ -132,7 +135,7 @@ public class EspaceMunicipal {
                 interdites,
                 "#FF7777");
 
-        HBox ligne = new HBox(8);
+        HBox ligne = new HBox(10);
 
         ligne.setAlignment(Pos.CENTER);
 
@@ -257,6 +260,117 @@ public class EspaceMunicipal {
         return fiche;
     }
 
+    // Recherche d'une adresse avec LocationIQ
+
+    private void chercherAdresse(
+            TextField nom,
+            TextField latitude,
+            TextField longitude,
+            VBox suggestions,
+            Button chercher) {
+
+        String texte = nom.getText().trim();
+
+        suggestions.getChildren().clear();
+
+        if (texte.length() < 3) {
+
+            alerte("Da5el essem el rue");
+
+            return;
+        }
+
+        chercher.setDisable(true);
+
+        chercher.setText("Recherche en cours...");
+
+        Thread recherche = new Thread(() -> {
+
+            ArrayList<Geocodage.Adresse> adresses =
+                    Geocodage.rechercherPositions(texte);
+
+            Platform.runLater(() -> {
+
+                if (suggestions.getScene() == null) {
+
+                    return;
+                }
+
+                chercher.setDisable(false);
+
+                chercher.setText("Lawwej 3al adresse");
+
+                if (!nom.getText().trim().equals(texte)) {
+
+                    return;
+                }
+
+                afficherSuggestions(
+                        adresses,
+                        nom,
+                        latitude,
+                        longitude,
+                        suggestions);
+            });
+        });
+
+        recherche.setDaemon(true);
+
+        recherche.start();
+    }
+
+    // Affichage des adresses proposees
+
+    private void afficherSuggestions(
+            ArrayList<Geocodage.Adresse> adresses,
+            TextField nom,
+            TextField latitude,
+            TextField longitude,
+            VBox suggestions) {
+
+        suggestions.getChildren().clear();
+
+        for (Geocodage.Adresse a : adresses) {
+
+            Button choix = bouton(a.getNom());
+
+            choix.getStyleClass().add("secondaire");
+
+            choix.setOnAction(e -> {
+
+                nom.setText(a.getNom());
+
+                latitude.setText(
+                        String.valueOf(a.getLatitude()));
+
+                longitude.setText(
+                        String.valueOf(a.getLongitude()));
+
+                suggestions.getChildren().clear();
+
+                Label message = new Label(
+                        "Adresse selectionnee");
+
+                message.getStyleClass().add("succes");
+
+                suggestions.getChildren().add(message);
+            });
+
+            suggestions.getChildren().add(choix);
+        }
+
+        if (adresses.isEmpty()) {
+
+            Label message = new Label(
+                    "Aucune adresse disponible. "
+                    + "Da5el les coordonnees manuellement.");
+
+            message.setWrapText(true);
+
+            suggestions.getChildren().add(message);
+        }
+    }
+
     // Ajout ou modification d'une zone
 
     private void formulaire(Zone z) {
@@ -277,6 +391,8 @@ public class EspaceMunicipal {
 
         longitude.setPromptText("Longitude");
 
+        VBox suggestions = new VBox(5);
+
         CheckBox interdit =
                 new CheckBox("Mamnou3 taparki");
 
@@ -292,6 +408,16 @@ public class EspaceMunicipal {
         if (z == null) {
 
             titre.setText("Zid zone");
+
+            nom.textProperty().addListener(
+                    (obs, ancien, nouveau) -> {
+
+                latitude.clear();
+
+                longitude.clear();
+
+                suggestions.getChildren().clear();
+            });
 
         } else {
 
@@ -349,22 +475,37 @@ public class EspaceMunicipal {
                     !interdit.isSelected());
         });
 
-        Button carte = bouton(
-                "Choisir sur Google Maps");
+        // Recherche avec LocationIQ
 
-        carte.getStyleClass().add("secondaire");
+        Button chercher = bouton(
+                "Lawwej 3al adresse");
 
-        carte.setOnAction(e ->
+        chercher.getStyleClass().add("secondaire");
 
-                navigation.ouvrirLien(
-                        "https://www.google.com/maps/"));
+        chercher.setOnAction(e ->
 
-        carte.setDisable(z != null);
+                chercherAdresse(
+                        nom,
+                        latitude,
+                        longitude,
+                        suggestions,
+                        chercher));
+
+        chercher.setVisible(z == null);
+
+        chercher.setManaged(z == null);
 
         Label aide = new Label(
-                "Copier les coordonnees depuis Google Maps.");
+                "Choisis une adresse pour recuperer "
+                + "automatiquement les coordonnees.");
 
         aide.setWrapText(true);
+
+        aide.setVisible(z == null);
+
+        aide.setManaged(z == null);
+
+        // Enregistrement de la zone
 
         Button enregistrer = bouton("Enregistrer");
 
@@ -479,6 +620,12 @@ public class EspaceMunicipal {
         retour.setOnAction(
                 e -> afficher());
 
+        HBox attribution = attribution();
+
+        attribution.setVisible(z == null);
+
+        attribution.setManaged(z == null);
+
         VBox contenu = new VBox(12);
 
         contenu.setAlignment(Pos.CENTER);
@@ -489,8 +636,10 @@ public class EspaceMunicipal {
                 titre,
                 new Label("Nom de la rue"),
                 nom,
-                carte,
+                chercher,
+                suggestions,
                 aide,
+                attribution,
                 new Label("Latitude"),
                 latitude,
                 new Label("Longitude"),
@@ -551,6 +700,36 @@ public class EspaceMunicipal {
                 alerte("Acces non autorise");
             }
         }
+    }
+
+    // Attribution de LocationIQ
+
+    private HBox attribution() {
+
+        Hyperlink locationiq =
+                new Hyperlink("Search by LocationIQ.com");
+
+        Hyperlink osm =
+                new Hyperlink("OpenStreetMap");
+
+        locationiq.setOnAction(e ->
+
+                navigation.ouvrirLien(
+                        "https://locationiq.com/"));
+
+        osm.setOnAction(e ->
+
+                navigation.ouvrirLien(
+                        "https://www.openstreetmap.org/copyright"));
+
+        HBox ligne = new HBox(10);
+
+        ligne.setAlignment(Pos.CENTER);
+
+        ligne.getChildren().addAll(
+                locationiq, osm);
+
+        return ligne;
     }
 
     // Methodes utilitaires
