@@ -1,3 +1,4 @@
+
 package ecocity.view;
 
 import ecocity.controller.ParkingController;
@@ -14,6 +15,8 @@ import java.time.DateTimeException;
 import java.util.ArrayList;
 
 import javafx.application.Platform;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -21,9 +24,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 public class EspaceCitoyen {
 
@@ -47,6 +47,13 @@ public class EspaceCitoyen {
     private double longitude;
     private boolean positionDisponible;
 
+    private boolean selectionEnCours;
+    private Zone zoneChoisie;
+
+    private PauseTransition attenteRecherche;
+    private Thread recherche;
+    private int numeroRecherche;
+
     public EspaceCitoyen(
             ParkingController controller,
             Utilisateur citoyen,
@@ -60,6 +67,8 @@ public class EspaceCitoyen {
     // Interface principale du citoyen
 
     public void afficher() {
+
+        annulerRecherche();
 
         contenu = new VBox(15);
 
@@ -102,6 +111,8 @@ public class EspaceCitoyen {
         resultat = new VBox(10);
 
         positionDisponible = false;
+        selectionEnCours = false;
+        zoneChoisie = null;
 
         localisation = bouton("Ma position");
 
@@ -123,15 +134,23 @@ public class EspaceCitoyen {
 
         tickets.getStyleClass().add("secondaire");
 
-        tickets.setOnAction(
-                e -> navigation.ouvrirTickets());
+        tickets.setOnAction(e -> {
+
+            annulerRecherche();
+
+            navigation.ouvrirTickets();
+        });
 
         Button quitter = bouton("Deconnexion");
 
         quitter.getStyleClass().add("secondaire");
 
-        quitter.setOnAction(
-                e -> navigation.deconnexion());
+        quitter.setOnAction(e -> {
+
+            annulerRecherche();
+
+            navigation.deconnexion();
+        });
 
         contenu.getChildren().addAll(
                 titre,
@@ -168,15 +187,37 @@ public class EspaceCitoyen {
                 quitter
         );
 
+        // Recherche automatique
+
+        attenteRecherche =
+                new PauseTransition(Duration.millis(1200));
+
+        attenteRecherche.setOnFinished(
+                e -> chercherAdresses());
+
         adresse.textProperty().addListener(
                 (obs, ancien, nouveau) -> {
 
-                    positionDisponible = false;
+            if (!selectionEnCours) {
 
-                    resultat.getChildren().clear();
+                annulerRecherche();
 
-                    suggestions.getChildren().clear();
-                });
+                positionDisponible = false;
+
+                zoneChoisie = null;
+
+                resultat.getChildren().clear();
+
+                suggestions.getChildren().clear();
+
+                if (nouveau.trim().length() >= 3) {
+
+                    afficherSuggestionsLocales(nouveau);
+
+                    attenteRecherche.playFromStart();
+                }
+            }
+        });
 
         heure.textProperty().addListener(
                 (obs, ancien, nouveau) -> {
@@ -203,73 +244,97 @@ public class EspaceCitoyen {
         afficherPage(contenu);
     }
 
-    // Recherche manuelle des adresses
+    // Annulation de la recherche precedente
 
-    private void chercherAdresses() {
+    private void annulerRecherche() {
 
-        String texte = adresse.getText().trim();
+        numeroRecherche++;
 
-        suggestions.getChildren().clear();
+        if (attenteRecherche != null) {
 
-        if (texte.isEmpty()) {
-
-            alerte("Adresse obligatoire");
-
-            return;
+            attenteRecherche.stop();
         }
 
-        ArrayList<String> locales = new ArrayList<>();
+        if (recherche != null) {
+
+            recherche.interrupt();
+
+            recherche = null;
+        }
+    }
+
+    // Recherche dans les zones enregistrees
+
+    private void afficherSuggestionsLocales(
+            String texte) {
+
+        suggestions.getChildren().clear();
 
         for (Zone z : controller.getZones()) {
 
             if (z.getNom().toLowerCase()
                     .contains(texte.toLowerCase())) {
 
-                locales.add(z.getNom());
+                Button choix = bouton(z.getNom());
+
+                choix.getStyleClass().add("secondaire");
+
+                choix.setOnAction(e -> {
+
+                    selectionnerAdresse(
+                            z.getNom(),
+                            z.getLatitude(),
+                            z.getLongitude(),
+                            z);
+                });
+
+                suggestions.getChildren().add(choix);
             }
         }
+    }
 
-        afficherSuggestions(locales);
+    // Recherche des adresses avec LocationIQ
 
-        rechercherAdresse.setDisable(true);
+    private void chercherAdresses() {
 
-        rechercherAdresse.setText("Recherche en cours...");
+        String texte = adresse.getText().trim();
+
+        if (texte.length() < 3) {
+
+            return;
+        }
+
+        annulerRecherche();
+
+        int numero = numeroRecherche;
+
+        afficherSuggestionsLocales(texte);
+
+        Label chargement =
+                new Label("Recherche en cours...");
+
+        suggestions.getChildren().add(chargement);
 
         VBox pageActuelle = contenu;
 
-        Thread recherche = new Thread(() -> {
+        recherche = new Thread(() -> {
 
-            ArrayList<String> adresses =
-                    Geocodage.rechercherAdresses(texte);
+            ArrayList<Geocodage.Adresse> adresses =
+                    Geocodage.rechercherPositions(texte);
 
             Platform.runLater(() -> {
 
                 if (contenu != pageActuelle
-                        || pageActuelle.getScene() == null) {
+                        || pageActuelle.getScene() == null
+                        || numero != numeroRecherche) {
 
                     return;
                 }
 
-                rechercherAdresse.setDisable(false);
+                suggestions.getChildren().remove(
+                        chargement);
 
-                rechercherAdresse.setText(
-                        "Lawwej 3al adresse");
-
-                if (!adresse.getText().trim()
-                        .equals(texte)) {
-
-                    return;
-                }
-
-                for (String a : adresses) {
-
-                    if (!locales.contains(a)) {
-
-                        locales.add(a);
-                    }
-                }
-
-                afficherSuggestions(locales);
+                afficherSuggestions(adresses);
             });
         });
 
@@ -278,14 +343,14 @@ public class EspaceCitoyen {
         recherche.start();
     }
 
+    // Affichage des suggestions LocationIQ
+
     private void afficherSuggestions(
-            ArrayList<String> adresses) {
+            ArrayList<Geocodage.Adresse> adresses) {
 
-        suggestions.getChildren().clear();
+        for (Geocodage.Adresse a : adresses) {
 
-        for (String a : adresses) {
-
-            Button choix = bouton(a);
+            Button choix = bouton(a.getNom());
 
             choix.setWrapText(true);
 
@@ -293,15 +358,17 @@ public class EspaceCitoyen {
 
             choix.setOnAction(e -> {
 
-                adresse.setText(a);
-
-                suggestions.getChildren().clear();
+                selectionnerAdresse(
+                        a.getNom(),
+                        a.getLatitude(),
+                        a.getLongitude(),
+                        null);
             });
 
             suggestions.getChildren().add(choix);
         }
 
-        if (adresses.isEmpty()) {
+        if (suggestions.getChildren().isEmpty()) {
 
             Label message = new Label(
                     "Aucune suggestion disponible.");
@@ -312,9 +379,42 @@ public class EspaceCitoyen {
         }
     }
 
+    // Selection d'une adresse
+
+    private void selectionnerAdresse(
+            String nom,
+            double lat,
+            double lon,
+            Zone zone) {
+
+        annulerRecherche();
+
+        selectionEnCours = true;
+
+        adresse.setText(nom);
+
+        selectionEnCours = false;
+
+        latitude = lat;
+
+        longitude = lon;
+
+        positionDisponible = true;
+
+        zoneChoisie = zone;
+
+        suggestions.getChildren().clear();
+
+        resultat.getChildren().clear();
+    }
+
     // Localisation automatique
 
     private void localiserAutomatiquement() {
+
+        annulerRecherche();
+
+        int numero = numeroRecherche;
 
         localisation.setDisable(true);
 
@@ -339,6 +439,11 @@ public class EspaceCitoyen {
 
                     localisation.setText("Ma position");
 
+                    if (numero != numeroRecherche) {
+
+                        return;
+                    }
+
                     if (erreur != null) {
 
                         alerte(
@@ -360,21 +465,7 @@ public class EspaceCitoyen {
 
         String rue = position.adresse;
 
-        if (rue.isBlank()
-                && position.precision <= 50) {
-
-            Zone z = RechercheZone.parCoordonnees(
-                    controller.getZones(),
-                    position.latitude,
-                    position.longitude);
-
-            if (z != null) {
-
-                rue = z.getNom();
-            }
-        }
-
-        if (position.precision > 500) {
+        if (rue == null || position.precision > 500) {
 
             rue = "";
         }
@@ -413,22 +504,28 @@ public class EspaceCitoyen {
                 return;
             }
 
-            adresse.setText(choix.trim());
-
-            resultat.getChildren().clear();
-
-            positionDisponible = false;
-
             if (!rueDetectee.isBlank()
                     && position.precision <= 50
                     && choix.trim().equalsIgnoreCase(
                             rueDetectee)) {
 
-                latitude = position.latitude;
+                selectionnerAdresse(
+                        choix.trim(),
+                        position.latitude,
+                        position.longitude,
+                        null);
 
-                longitude = position.longitude;
+            } else {
 
-                positionDisponible = true;
+                adresse.setText(choix.trim());
+
+                positionDisponible = false;
+
+                zoneChoisie = null;
+
+                resultat.getChildren().clear();
+
+                chercherAdresses();
             }
         });
     }
@@ -455,7 +552,7 @@ public class EspaceCitoyen {
         carte.getChildren().clear();
 
         Label titre = new Label(
-                "Plan des zones enregistrees");
+                "Zones enregistrees");
 
         carte.getChildren().add(titre);
 
@@ -495,9 +592,11 @@ public class EspaceCitoyen {
 
             rue.setOnAction(e -> {
 
-                adresse.setText(z.getNom());
-
-                resultat.getChildren().clear();
+                selectionnerAdresse(
+                        z.getNom(),
+                        z.getLatitude(),
+                        z.getLongitude(),
+                        z);
             });
 
             HBox ligne = new HBox(10);
@@ -513,41 +612,83 @@ public class EspaceCitoyen {
         }
 
         Label legende = new Label(
-                "Vert : autorise | Rouge : interdit");
+                "Vert : autorise | Rouge : interdit"
+                + " | Orange : inconnu");
 
         legende.setWrapText(true);
 
-        Button maps = bouton("Voir Google Maps");
-
-        maps.getStyleClass().add("secondaire");
-
-        maps.setOnAction(e -> ouvrirCarte());
-
-        carte.getChildren().addAll(
-                legende, maps);
+        carte.getChildren().add(legende);
     }
 
-    private void ouvrirCarte() {
+    // Recuperation du nom de la rue
 
-        String recherche = adresse.getText().trim();
+    private String nomRue(String texte) {
 
-        if (recherche.isEmpty()) {
+        int position = texte.indexOf(",");
 
-            recherche = "Tunis, Tunisie";
+        if (position != -1) {
 
-        } else {
-
-            recherche += ", Tunisie";
+            texte = texte.substring(0, position);
         }
 
-        String url =
-                "https://www.google.com/maps/search/?api=1"
-                + "&query="
-                + URLEncoder.encode(
-                        recherche,
-                        StandardCharsets.UTF_8);
+        return texte.trim();
+    }
 
-        navigation.ouvrirLien(url);
+    // Recherche de la zone
+
+    private Zone trouverZone() {
+
+        if (zoneChoisie != null
+                && controller.getZones().contains(zoneChoisie)) {
+
+            return zoneChoisie;
+        }
+
+        String texte = adresse.getText().trim();
+
+        Zone zone = null;
+
+        Zone proche = null;
+
+        if (positionDisponible) {
+
+            proche = RechercheZone.parCoordonnees(
+                    controller.getZones(),
+                    latitude,
+                    longitude);
+        }
+
+        for (Zone z : controller.getZones()) {
+
+            boolean identique = z.getNom().trim()
+                    .equalsIgnoreCase(texte);
+
+            if (positionDisponible) {
+
+                if (nomRue(z.getNom()).equalsIgnoreCase(
+                        nomRue(texte))) {
+
+                    identique = true;
+                }
+
+                if (proche != z) {
+
+                    identique = false;
+                }
+            }
+
+            if (identique) {
+
+                if (zone != null) {
+
+                    return null;
+                }
+
+                zone = z;
+            }
+        }
+
+        return zone;
     }
 
     // Verification des restrictions
@@ -570,6 +711,12 @@ public class EspaceCitoyen {
                         "Date obligatoire");
             }
 
+            if (duree.getValue() == null) {
+
+                throw new IllegalArgumentException(
+                        "Duree obligatoire");
+            }
+
             LocalDateTime arrivee =
                     date.getValue().atTime(
                             LocalTime.parse(
@@ -577,9 +724,7 @@ public class EspaceCitoyen {
 
             int minutes = duree.getValue();
 
-            Zone zone = RechercheZone.parAdresse(
-                    controller.getZones(),
-                    adresse.getText());
+            Zone zone = trouverZone();
 
             if (zone == null) {
 
@@ -587,24 +732,6 @@ public class EspaceCitoyen {
                         arrivee, minutes);
 
                 return;
-            }
-
-            if (positionDisponible) {
-
-                Zone proche =
-                        RechercheZone.parCoordonnees(
-                                controller.getZones(),
-                                latitude,
-                                longitude);
-
-                if (proche != zone) {
-
-                    alerte(
-                            "Position et adresse incompatibles. "
-                            + "Selectionner la rue manuellement.");
-
-                    return;
-                }
             }
 
             afficherResultat(
@@ -639,15 +766,27 @@ public class EspaceCitoyen {
             Button parkings = bouton(
                     "Parkinget a9reb lik");
 
-            parkings.setOnAction(e ->
+            parkings.setOnAction(e -> {
 
-                    navigation.ouvrirParkings(
-                            latitude,
-                            longitude,
-                            arrivee,
-                            minutes));
+                annulerRecherche();
+
+                navigation.ouvrirParkings(
+                        latitude,
+                        longitude,
+                        arrivee,
+                        minutes);
+            });
 
             resultat.getChildren().add(parkings);
+
+        } else {
+
+            Label aide = new Label(
+                    "Choisis une adresse dans les suggestions.");
+
+            aide.setWrapText(true);
+
+            resultat.getChildren().add(aide);
         }
     }
 
@@ -660,6 +799,8 @@ public class EspaceCitoyen {
                 zone.estAutorisee(arrivee, minutes);
 
         Label nom = new Label(zone.getNom());
+
+        nom.setWrapText(true);
 
         Label statut = new Label();
 
@@ -698,13 +839,27 @@ public class EspaceCitoyen {
             Button parkings = bouton(
                     "Parkinget a9reb lik");
 
-            parkings.setOnAction(e ->
+            parkings.setOnAction(e -> {
+
+                annulerRecherche();
+
+                if (positionDisponible) {
+
+                    navigation.ouvrirParkings(
+                            latitude,
+                            longitude,
+                            arrivee,
+                            minutes);
+
+                } else {
 
                     navigation.ouvrirParkings(
                             zone.getLatitude(),
                             zone.getLongitude(),
                             arrivee,
-                            minutes));
+                            minutes);
+                }
+            });
 
             resultat.getChildren().add(parkings);
         }
@@ -730,7 +885,7 @@ public class EspaceCitoyen {
     private HBox attribution() {
 
         Hyperlink locationiq =
-                new Hyperlink("LocationIQ");
+                new Hyperlink("Search by LocationIQ.com");
 
         Hyperlink osm =
                 new Hyperlink("OpenStreetMap");
@@ -794,9 +949,7 @@ public class EspaceCitoyen {
                 new Alert(Alert.AlertType.WARNING);
 
         alerte.setTitle("Win Nparki ?");
-
         alerte.setHeaderText(null);
-
         alerte.setContentText(message);
 
         alerte.showAndWait();

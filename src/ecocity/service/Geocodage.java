@@ -19,6 +19,37 @@ import org.w3c.dom.Element;
 
 public class Geocodage {
 
+    // Adresse et ses coordonnees
+
+    public static class Adresse {
+
+        private String nom;
+        private double latitude;
+        private double longitude;
+
+        public Adresse(String nom, double latitude,
+                double longitude) {
+
+            this.nom = nom;
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+
+        public String getNom() {
+            return nom;
+        }
+
+        public double getLatitude() {
+            return latitude;
+        }
+
+        public double getLongitude() {
+            return longitude;
+        }
+    }
+
+    // Communication avec LocationIQ
+
     private static Document envoyerRequete(String requete) {
 
         String cle = System.getenv("LOCATIONIQ_API_KEY");
@@ -26,7 +57,6 @@ public class Geocodage {
         if (cle == null || cle.isBlank()) {
 
             System.out.println("Cle API non configuree");
-
             return null;
         }
 
@@ -86,7 +116,6 @@ public class Geocodage {
         } catch (InterruptedException e) {
 
             Thread.currentThread().interrupt();
-
             return null;
 
         } catch (Exception e) {
@@ -97,6 +126,8 @@ public class Geocodage {
             return null;
         }
     }
+
+    // Recherche du nom de rue
 
     public static String rechercherRue(
             double latitude, double longitude) {
@@ -135,10 +166,12 @@ public class Geocodage {
         return "";
     }
 
-    public static ArrayList<String> rechercherAdresses(
+    // Recherche des adresses avec leurs coordonnees
+
+    public static ArrayList<Adresse> rechercherPositions(
             String adresse) {
 
-        ArrayList<String> adresses = new ArrayList<>();
+        ArrayList<Adresse> adresses = new ArrayList<>();
 
         if (adresse == null || adresse.isBlank()) {
 
@@ -173,13 +206,50 @@ public class Geocodage {
             String nom =
                     place.getAttribute("display_name");
 
-            if (!nom.isBlank()
-                    && !adresses.contains(nom)) {
+            try {
 
-                adresses.add(nom);
+                double latitude = Double.parseDouble(
+                        place.getAttribute("lat"));
+
+                double longitude = Double.parseDouble(
+                        place.getAttribute("lon"));
+
+                if (!nom.isBlank()
+                        && Double.isFinite(latitude)
+                        && Double.isFinite(longitude)
+                        && Math.abs(latitude) <= 90
+                        && Math.abs(longitude) <= 180) {
+
+                    Adresse a = new Adresse(
+                            nom, latitude, longitude);
+
+                    adresses.add(a);
+                }
+
+            } catch (NumberFormatException e) {
+
+                System.out.println("Coordonnees invalides");
             }
         }
 
         return adresses;
+    }
+
+    // Recherche des noms uniquement
+
+    public static ArrayList<String> rechercherAdresses(
+            String adresse) {
+
+        ArrayList<String> noms = new ArrayList<>();
+
+        for (Adresse a : rechercherPositions(adresse)) {
+
+            if (!noms.contains(a.getNom())) {
+
+                noms.add(a.getNom());
+            }
+        }
+
+        return noms;
     }
 }
