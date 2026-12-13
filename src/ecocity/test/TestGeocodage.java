@@ -1,32 +1,28 @@
 package ecocity.test;
 
 import java.util.ArrayList;
-
 import ecocity.service.Geocodage;
 
 public class TestGeocodage {
 
-	public static void main(String[] args) {
-		// TODO Auto-generated method stub
-		String adresse = Geocodage.rechercherRue(
+    public static void main(String[] args) {
+
+        String adresse = Geocodage.rechercherRue(
                 36.8008, 10.1815);
 
-        System.out.println(
-                "Adresse retrouvee : " + adresse);
+        System.out.println("Adresse retrouvee : " + adresse);
 
-        ArrayList<String> adresses =
-                Geocodage.rechercherAdresses("L'Aouina");
+        ArrayList<Geocodage.Adresse> adresses =
+                Geocodage.rechercherPositions("L'Aouina");
 
-        System.out.println(
-                "Nombre de resultats : "
+        System.out.println("Nombre de resultats : "
                 + adresses.size());
 
-        for (String a : adresses) {
+        for (Geocodage.Adresse a : adresses) {
 
-            System.out.println(a);
+            System.out.println("Adresse : " + a.getNom());
+            System.out.println("Latitude : " + a.getLatitude());
+            System.out.println("Longitude : " + a.getLongitude());
         }
     }
 }
-		
-
-		   
