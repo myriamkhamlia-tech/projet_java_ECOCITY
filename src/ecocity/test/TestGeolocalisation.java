@@ -10,6 +10,12 @@ public class TestGeolocalisation {
 
     public static void main(String[] args) {
 
+        String cle = System.getenv("LOCATIONIQ_API_KEY");
+
+        System.out.println(
+                "Cle API disponible : "
+                + (cle != null && !cle.isBlank()));
+
         try {
 
             Geolocalisation.Position p =
@@ -45,33 +51,26 @@ public class TestGeolocalisation {
                 System.out.println(
                         "Position trop imprecise");
 
-                System.out.println(
-                        "Utiliser la saisie manuelle");
-
-            } else if (!p.adresse.isBlank()) {
-
-                System.out.println(
-                        "Adresse : " + p.adresse);
-
-            } else {
+            } else if (p.adresse.isBlank()) {
 
                 System.out.println(
                         "Adresse non disponible");
 
+            } else {
+
                 System.out.println(
-                        "Utiliser la saisie manuelle");
+                        "Adresse : " + p.adresse);
+
+                if (p.precision > 50) {
+
+                    System.out.println(
+                            "Adresse approximative a confirmer");
+                }
             }
 
         } catch (Exception e) {
 
-            Throwable cause =
-                    e.getCause() == null
-                    ? e
-                    : e.getCause();
-
-            System.out.println(
-                    "Localisation indisponible : "
-                    + cause.getMessage());
+            e.printStackTrace();
 
             System.out.println(
                     "Utiliser la saisie manuelle");
