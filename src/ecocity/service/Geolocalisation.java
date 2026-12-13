@@ -1,11 +1,12 @@
+
 package ecocity.service;
 
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
 import java.util.UUID;
 
 import java.util.concurrent.CompletableFuture;
@@ -22,12 +23,6 @@ public class Geolocalisation {
         public final String adresse;
 
         public Position(double latitude,
-                double longitude, double precision) {
-
-            this(latitude, longitude, precision, "");
-        }
-
-        public Position(double latitude,
                 double longitude, double precision,
                 String adresse) {
 
@@ -37,8 +32,6 @@ public class Geolocalisation {
             this.adresse = adresse;
         }
     }
-
-    // Recuperation de la position du citoyen
 
     public static CompletableFuture<Position> localiser(
             Consumer<String> ouvrir) {
@@ -56,25 +49,29 @@ public class Geolocalisation {
 
             serveur.createContext(chemin, e -> {
 
-                if (!e.getRequestURI().getPath().equals(chemin)) {
+                if (!e.getRequestURI().getPath()
+                        .equals(chemin)) {
 
                     repondre(e, 404, "Introuvable");
+
                     return;
                 }
 
                 if (e.getRequestMethod().equals("GET")) {
 
                     repondre(e, 200, page());
+
                     return;
                 }
 
                 if (!e.getRequestMethod().equals("POST")) {
 
-                    repondre(e, 405, "Methode non autorisee");
+                    repondre(e, 405, "Methode interdite");
+
                     return;
                 }
 
-                Position p;
+                Position position;
 
                 try {
 
@@ -82,14 +79,14 @@ public class Geolocalisation {
                             e.getRequestBody().readNBytes(256),
                             StandardCharsets.UTF_8);
 
-                    p = lirePosition(donnees);
+                    position = lirePosition(donnees);
 
                 } catch (Exception ex) {
 
                     try {
 
                         repondre(e, 400,
-                                "Position indisponible");
+                                "Localisation indisponible");
 
                     } finally {
 
@@ -107,32 +104,33 @@ public class Geolocalisation {
 
                 } finally {
 
-                    resultat.complete(p);
+                    resultat.complete(position);
                 }
             });
 
             serveur.start();
 
             resultat.orTimeout(90, TimeUnit.SECONDS)
-                    .whenComplete((p, ex) -> serveur.stop(0));
+                    .whenComplete(
+                            (p, ex) -> serveur.stop(0));
 
             ouvrir.accept(
                     "http://127.0.0.1:"
                     + serveur.getAddress().getPort()
                     + chemin);
 
-        } catch (Exception ex) {
+        } catch (Exception e) {
 
-            resultat.completeExceptionally(ex);
+            resultat.completeExceptionally(e);
         }
-
-        // Recuperation du nom de la rue
 
         return resultat.thenApplyAsync(p -> {
 
             String adresse = "";
 
             if (p.precision <= 500) {
+
+                System.out.println("Appel de LocationIQ");
 
                 adresse = Geocodage.rechercherRue(
                         p.latitude, p.longitude);
@@ -146,8 +144,6 @@ public class Geolocalisation {
         });
     }
 
-    // Lecture et validation des coordonnees
-
     private static Position lirePosition(String donnees) {
 
         String[] valeurs = donnees.split(",");
@@ -155,39 +151,43 @@ public class Geolocalisation {
         if (valeurs.length != 3) {
 
             throw new IllegalArgumentException(
-                    "Position refusee ou indisponible");
+                    "Localisation refusee ou indisponible");
         }
 
-        double lat = Double.parseDouble(valeurs[0]);
+        double latitude =
+                Double.parseDouble(valeurs[0]);
 
-        double lon = Double.parseDouble(valeurs[1]);
+        double longitude =
+                Double.parseDouble(valeurs[1]);
 
-        double precision = Double.parseDouble(valeurs[2]);
+        double precision =
+                Double.parseDouble(valeurs[2]);
 
-        if (!Double.isFinite(lat)
-                || !Double.isFinite(lon)
+        if (!Double.isFinite(latitude)
+                || !Double.isFinite(longitude)
                 || !Double.isFinite(precision)
-                || Math.abs(lat) > 90
-                || Math.abs(lon) > 180
+                || Math.abs(latitude) > 90
+                || Math.abs(longitude) > 180
                 || precision < 0) {
 
             throw new IllegalArgumentException(
                     "Coordonnees invalides");
         }
 
-        return new Position(lat, lon, precision);
+        return new Position(
+                latitude, longitude, precision, "");
     }
 
-    // Envoi d'une reponse au navigateur
-
-    private static void repondre(HttpExchange e,
-            int statut, String texte) throws IOException {
+    private static void repondre(
+            HttpExchange e, int statut, String texte)
+            throws IOException {
 
         byte[] corps =
                 texte.getBytes(StandardCharsets.UTF_8);
 
         e.getResponseHeaders().set(
-                "Content-Type", "text/html; charset=UTF-8");
+                "Content-Type",
+                "text/html; charset=UTF-8");
 
         e.getResponseHeaders().set(
                 "Cache-Control", "no-store");
@@ -203,15 +203,13 @@ public class Geolocalisation {
         }
     }
 
-    // Page web de localisation
-
     private static String page() {
 
         return """
                 <!doctype html>
                 <html lang="fr">
-                <head>
 
+                <head>
                     <meta charset="utf-8">
                     <title>Win Nparki ?</title>
 
@@ -220,17 +218,13 @@ public class Geolocalisation {
                         body {
                             background: #141414;
                             color: white;
-                            font-family: Arial, sans-serif;
+                            font-family: Arial;
                             text-align: center;
-                            padding: 50px 20px;
+                            padding: 60px 20px;
                         }
 
                         h1 {
                             color: #BEF264;
-                        }
-
-                        p {
-                            line-height: 1.5;
                         }
 
                         button {
@@ -240,12 +234,7 @@ public class Geolocalisation {
                             border-radius: 12px;
                             padding: 15px 25px;
                             font-size: 16px;
-                            font-weight: bold;
                             cursor: pointer;
-                        }
-
-                        button:disabled {
-                            opacity: 0.6;
                         }
 
                         a {
@@ -253,7 +242,6 @@ public class Geolocalisation {
                         }
 
                     </style>
-
                 </head>
 
                 <body>
@@ -265,7 +253,7 @@ public class Geolocalisation {
                     <p>
                         Vos coordonnees seront envoyees
                         a LocationIQ pour rechercher votre rue.
-                        Vous pouvez aussi utiliser la saisie manuelle.
+                        Vous pouvez aussi saisir votre adresse.
                     </p>
 
                     <button id="bouton" onclick="localiser()">
@@ -276,12 +264,14 @@ public class Geolocalisation {
 
                     <p>
                         <a href="https://locationiq.com/"
-                           target="_blank" rel="noopener noreferrer">
+                           target="_blank"
+                           rel="noopener noreferrer">
                             Search by LocationIQ.com
                         </a>
                         <br>
                         <a href="https://www.openstreetmap.org/copyright"
-                           target="_blank" rel="noopener noreferrer">
+                           target="_blank"
+                           rel="noopener noreferrer">
                             OpenStreetMap contributors
                         </a>
                     </p>
@@ -291,7 +281,6 @@ public class Geolocalisation {
                     function envoyer(donnees) {
 
                         fetch(location.pathname, {
-
                             method: 'POST',
                             body: donnees
 
@@ -320,28 +309,25 @@ public class Geolocalisation {
                         if (!navigator.geolocation) {
 
                             envoyer('erreur');
+
                             return;
                         }
 
-                        navigator.geolocation.getCurrentPosition(
-
-                            p => {
+                        navigator.geolocation
+                            .getCurrentPosition(p => {
 
                                 envoyer(
                                     p.coords.latitude + ',' +
                                     p.coords.longitude + ',' +
                                     p.coords.accuracy
                                 );
-                            },
 
-                            e => envoyer('erreur'),
+                            }, e => envoyer('erreur'), {
 
-                            {
                                 enableHighAccuracy: true,
                                 timeout: 20000,
                                 maximumAge: 0
-                            }
-                        );
+                            });
                     }
 
                     </script>
