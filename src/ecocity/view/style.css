@@ -287,3 +287,41 @@
     -fx-border-radius: 16;
     -fx-padding: 14;
 }
+
+
+/* Page de bienvenue */
+
+.intro-page {
+    -fx-background-color: #09382F;
+    -fx-background-image: url("images/design-accueil.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
+}
+
+.intro-titre {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+    -fx-alignment: center;
+}
+
+.intro-message {
+    -fx-font-size: 16px;
+    -fx-text-fill: #FFFFFF;
+    -fx-text-alignment: center;
+}
+
+.intro-bouton {
+    -fx-background-color: #C4F52D;
+    -fx-background-radius: 30;
+    -fx-text-fill: #141414;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-min-height: 52;
+}
+
+.intro-bouton:hover {
+    -fx-background-color: #B1E523;
+}
+
