@@ -1,4 +1,5 @@
 package ecocity.view;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -15,21 +16,31 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import javafx.application.Platform;
+
 import ecocity.controller.ParkingController;
 import ecocity.model.Utilisateur;
 import ecocity.service.Sauvegarde;
+
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
-public class Main extends Application
-        implements NavigationZones {
+
+// gère la fenêtre principale de Win Nparki et la navigation entre ses écrans.
+public class Main extends Application implements NavigationZones {
+
     private Stage stage;
     private ParkingController controller;
+
+    // ce champ vaut null quand aucun utilisateur n'est connecté.
     private Utilisateur utilisateurConnecte;
     private File fichier = new File("winnparki.dat");
+
+    // initialise les données et affiche le premier écran au lancement de JavaFX.
     @Override
     public void start(Stage stage) {
         this.stage = stage;
+
+        // charge les données enregistrées ou crée un contrôleur si le fichier est absent.
         try {
             if (fichier.exists()) {
                 controller = Sauvegarde.charger(fichier);
@@ -37,23 +48,28 @@ public class Main extends Application
                 controller = new ParkingController();
             }
         } catch (IOException | ClassNotFoundException e) {
+            // affiche l'erreur de chargement avant de quitter l'application.
             Alert alerte = new Alert(Alert.AlertType.ERROR);
-            alerte.setContentText(
-                    "Impossible de charger les donnees.");
+            alerte.setContentText("Impossible de charger les donnees.");
             alerte.showAndWait();
             Platform.exit();
             return;
         }
+
         stage.setTitle("Win Nparki ?");
         bienvenue();
+
+        // garde la fenêtre ouverte si la sauvegarde échoue pour permettre un nouvel essai.
         stage.setOnCloseRequest(e -> {
             if (!enregistrerDonnees()) {
                 e.consume();
             }
         });
+
         stage.show();
     }
-    // Page de bienvenue
+
+    // affiche la page de bienvenue et donne accès au choix du profil.
     public void bienvenue() {
         ImageView logo = icone("location.png", 78);
 
@@ -64,6 +80,7 @@ public class Main extends Application
         message.getStyleClass().add("intro-message");
         message.setWrapText(true);
 
+        // utilise l'espace libre de la page pour placer le bouton plus bas.
         VBox espace = new VBox();
         VBox.setVgrow(espace, Priority.ALWAYS);
 
@@ -74,15 +91,14 @@ public class Main extends Application
 
         VBox contenu = new VBox(14);
         contenu.setAlignment(Pos.TOP_CENTER);
-        contenu.setPadding(new Insets(120, 30, 35, 30));
+        contenu.setPadding(new Insets(120, 30, 130, 30));
         contenu.getStyleClass().add("intro-page");
-        contenu.getChildren().addAll(
-                logo, titre, message, espace, commencer);
+        contenu.getChildren().addAll(logo, titre, message, espace, commencer);
 
         afficher(contenu);
     }
 
-    // Choix du profil
+    // présente les trois profils et ouvre le formulaire de connexion du profil choisi.
     public void accueil() {
         Button retour = new Button("← Retour");
         retour.getStyleClass().add("secondaire");
@@ -100,22 +116,22 @@ public class Main extends Application
         Label message = new Label("Choisis ton espace");
         message.getStyleClass().add("footer");
 
-        Button citoyen = boutonProfil(
-                "Citoyen", "Lawwej win taparki", "car.png");
+        Button citoyen = boutonProfil("Citoyen", "Lawwej win taparki", "car.png");
         citoyen.getStyleClass().add("profil-citoyen");
 
-        Button municipal = boutonProfil(
-                "Baladiya", "Gestion des zones", "municipalite.png");
+        Button municipal = boutonProfil("Baladiya", "Gestion des zones", "municipalite.png");
+        Button gestionnaire = boutonProfil("Gestionnaire", "Gestion du parking", "parking.png");
 
-        Button gestionnaire = boutonProfil(
-                "Gestionnaire", "Gestion du parking", "parking.png");
-
+        // transmet le rôle sélectionné à la méthode qui construit le formulaire.
         citoyen.setOnAction(e -> connexion("Citoyen"));
         municipal.setOnAction(e -> connexion("Baladiya"));
         gestionnaire.setOnAction(e -> connexion("Gestionnaire"));
 
+        // occupe l'espace libre pour pousser l'illustration et le pied de page vers le bas.
         VBox espace = new VBox();
         VBox.setVgrow(espace, Priority.ALWAYS);
+
+        ImageView illustration = icone("design-profils.png", 340);
 
         Label bas = new Label("WinNparki - ECOCITY");
         bas.getStyleClass().add("footer");
@@ -125,35 +141,52 @@ public class Main extends Application
         contenu.setPadding(new Insets(30));
         contenu.getStyleClass().add("accueil-page");
         contenu.getChildren().addAll(
-                navigation, logo, choix, message,
-                citoyen, municipal, gestionnaire, espace, bas);
+                navigation,
+                logo,
+                choix,
+                message,
+                citoyen,
+                municipal,
+                gestionnaire,
+                espace,
+                illustration,
+                bas
+        );
 
         afficher(contenu);
     }
-    // Interface de connexion
+
+    // affiche le formulaire de connexion pour le rôle sélectionné à l'accueil.
     public void connexion(String role) {
         ImageView logo = icone("location.png", 60);
         Label titre = new Label("Connexion");
         titre.getStyleClass().add("titre");
         Label message = new Label("Espace " + role);
+
         Label labelTel = new Label("Telephone");
         TextField telephone = new TextField();
         telephone.setPromptText("Numero de telephone");
+
         Label labelMdp = new Label("Mot de passe");
         PasswordField motDePasse = new PasswordField();
         motDePasse.setPromptText("Mot de passe");
+
         Button connecter = bouton("Connexion");
         Button retour = bouton("Retour");
         retour.getStyleClass().add("secondaire");
+
         Label resultat = new Label("");
         resultat.getStyleClass().add("erreur");
         resultat.setWrapText(true);
+
         connecter.setOnAction(e -> {
+            // demande au contrôleur de vérifier les identifiants pour le rôle sélectionné.
             String tel = telephone.getText();
             String mdp = motDePasse.getText();
-            Utilisateur u = controller.connecter(
-                    role, tel, mdp);
+            Utilisateur u = controller.connecter(role, tel, mdp);
+
             if (u != null) {
+                // conserve le compte en session puis ouvre l'écran associé à son rôle.
                 utilisateurConnecte = u;
                 if (u.getRole().equals("Citoyen")) {
                     recherche();
@@ -166,9 +199,11 @@ public class Main extends Application
                 resultat.setText("Identifiants incorrects");
             }
         });
+
         retour.setOnAction(e -> {
             accueil();
         });
+
         VBox contenu = new VBox(15);
         contenu.setAlignment(Pos.CENTER);
         contenu.setPadding(new Insets(40));
@@ -183,6 +218,8 @@ public class Main extends Application
                 connecter,
                 resultat
         );
+
+        // réserve la création de compte depuis ce formulaire au profil citoyen.
         if (role.equals("Citoyen")) {
             Button inscrire = bouton("A3mel compte");
             inscrire.getStyleClass().add("secondaire");
@@ -191,58 +228,74 @@ public class Main extends Application
             });
             contenu.getChildren().add(inscrire);
         }
+
         contenu.getChildren().add(retour);
         afficher(contenu);
     }
-    // Interface d'inscription
+
+    // affiche le formulaire de création d'un compte citoyen.
     public void inscription() {
         ImageView logo = icone("location.png", 50);
         Label titre = new Label("A3mel compte");
         titre.getStyleClass().add("titre");
+
         Label labelNom = new Label("Nom");
         TextField nom = new TextField();
         nom.setPromptText("Essem w la9ab");
+
         Label labelTel = new Label("Telephone");
         TextField telephone = new TextField();
         telephone.setPromptText("Numero de telephone");
+
         Label labelMdp = new Label("Mot de passe");
         PasswordField motDePasse = new PasswordField();
         motDePasse.setPromptText("Mot de passe");
+
         Label labelMat = new Label("Matricule");
         TextField matricule = new TextField();
         matricule.setPromptText("123 TUN 4567");
+
         Button inscrire = bouton("Inscription");
         Button retour = bouton("Retour");
         retour.getStyleClass().add("secondaire");
+
         Label resultat = new Label("");
         resultat.setWrapText(true);
+
         inscrire.setOnAction(e -> {
             try {
+                // transmet les quatre champs au contrôleur pour créer le compte.
                 controller.creerCompte(
                         nom.getText(),
                         telephone.getText(),
                         motDePasse.getText(),
                         matricule.getText()
                 );
+
+                // tente de sauvegarder le compte et affiche le résultat de l'écriture.
                 if (enregistrerDonnees()) {
-                    resultat.setText(
-                            "Compte cree avec succes");
+                    resultat.setText("Compte cree avec succes");
                 } else {
-                    resultat.setText(
-                            "Compte cree mais non sauvegarde");
+                    resultat.setText("Compte cree mais non sauvegarde");
                 }
+
                 resultat.getStyleClass().remove("erreur");
                 resultat.getStyleClass().add("succes");
+
+                // évite une deuxième soumission après la création du compte.
                 inscrire.setDisable(true);
             } catch (IllegalArgumentException ex) {
+                // affiche le message du contrôleur pour aider à corriger la saisie.
                 resultat.setText(ex.getMessage());
                 resultat.getStyleClass().remove("succes");
                 resultat.getStyleClass().add("erreur");
             }
         });
+
         retour.setOnAction(e -> {
             connexion("Citoyen");
         });
+
         VBox contenu = new VBox(10);
         contenu.setAlignment(Pos.CENTER);
         contenu.setPadding(new Insets(35));
@@ -261,72 +314,68 @@ public class Main extends Application
                 resultat,
                 retour
         );
+
         afficher(contenu);
     }
-    // Espace citoyen
+
+    // ouvre la recherche de stationnement pour un citoyen connecté.
     public void recherche() {
+        // renvoie au choix du profil si la session est absente ou si le rôle diffère.
         if (utilisateurConnecte == null
-                || !"Citoyen".equals(
-                        utilisateurConnecte.getRole())) {
+                || !"Citoyen".equals(utilisateurConnecte.getRole())) {
             deconnexion();
             return;
         }
-        EspaceCitoyen espace = new EspaceCitoyen(
-                controller,
-                utilisateurConnecte,
-                this);
+
+        // la vue reçoit le contrôleur, le compte connecté et l'accès à la navigation.
+        EspaceCitoyen espace = new EspaceCitoyen(controller, utilisateurConnecte, this);
         espace.afficher();
     }
-    // Espace municipal
+
+    // ouvre l'espace municipal après avoir vérifié que le compte a le rôle Baladiya.
     public void baladiya() {
         if (utilisateurConnecte == null
-                || !"Baladiya".equals(
-                        utilisateurConnecte.getRole())) {
+                || !"Baladiya".equals(utilisateurConnecte.getRole())) {
             deconnexion();
             return;
         }
-        EspaceMunicipal espace = new EspaceMunicipal(
-                controller,
-                utilisateurConnecte,
-                this);
+
+        EspaceMunicipal espace = new EspaceMunicipal(controller, utilisateurConnecte, this);
         espace.afficher();
     }
-    // Espace gestionnaire
+
+    // affiche l'accueil du gestionnaire après avoir vérifié son rôle.
     public void gestion() {
         if (utilisateurConnecte == null
-                || !"Gestionnaire".equals(
-                        utilisateurConnecte.getRole())) {
+                || !"Gestionnaire".equals(utilisateurConnecte.getRole())) {
             deconnexion();
             return;
         }
+
         ImageView logo = icone("location.png", 75);
         Label titre = new Label("Espace gestionnaire");
         titre.getStyleClass().add("titre");
-        Label bienvenue = new Label(
-                "Marhbe " + utilisateurConnecte.getNom());
-        Label message = new Label(
-                "Gestion du parking");
-        Label information = new Label(
-                "Fonctionnalite en cours d'integration.");
+        Label bienvenue = new Label("Marhbe " + utilisateurConnecte.getNom());
+        Label message = new Label("Gestion du parking");
+
+        // informe le gestionnaire que les outils de gestion sont en cours d'intégration.
+        Label information = new Label("Fonctionnalite en cours d'integration.");
         information.setWrapText(true);
+
         Button quitter = bouton("Deconnexion");
         quitter.setOnAction(e -> {
             deconnexion();
         });
+
         VBox contenu = new VBox(20);
         contenu.setAlignment(Pos.CENTER);
         contenu.setPadding(new Insets(30));
-        contenu.getChildren().addAll(
-                logo,
-                titre,
-                bienvenue,
-                message,
-                information,
-                quitter
-        );
+        contenu.getChildren().addAll(logo, titre, bienvenue, message, information, quitter);
+
         afficher(contenu);
     }
-    // Navigation vers les parkings proches
+
+    // reçoit la position et le créneau demandés pour rechercher les parkings proches.
     @Override
     public void ouvrirParkings(
             double latitude,
@@ -334,74 +383,77 @@ public class Main extends Application
             LocalDateTime arrivee,
             int minutes) {
         if (utilisateurConnecte == null
-                || !"Citoyen".equals(
-                        utilisateurConnecte.getRole())) {
+                || !"Citoyen".equals(utilisateurConnecte.getRole())) {
             return;
         }
-        Alert alerte = new Alert(
-                Alert.AlertType.INFORMATION);
+
+        // affiche une boîte d'information pendant l'intégration de la recherche.
+        Alert alerte = new Alert(Alert.AlertType.INFORMATION);
         alerte.setTitle("Win Nparki ?");
         alerte.setHeaderText("Parkinget a9reb lik");
-        alerte.setContentText(
-                "Fonctionnalite en cours d'integration.");
+        alerte.setContentText("Fonctionnalite en cours d'integration.");
         alerte.showAndWait();
     }
-    // Navigation vers les tickets
+
+    // affiche le message de la rubrique « Mes tickets » pour un citoyen connecté.
     @Override
     public void ouvrirTickets() {
         if (utilisateurConnecte == null
-                || !"Citoyen".equals(
-                        utilisateurConnecte.getRole())) {
+                || !"Citoyen".equals(utilisateurConnecte.getRole())) {
             return;
         }
-        Alert alerte = new Alert(
-                Alert.AlertType.INFORMATION);
+
+        Alert alerte = new Alert(Alert.AlertType.INFORMATION);
         alerte.setTitle("Win Nparki ?");
         alerte.setHeaderText("Mes tickets");
-        alerte.setContentText(
-                "Fonctionnalite en cours d'integration.");
+        alerte.setContentText("Fonctionnalite en cours d'integration.");
         alerte.showAndWait();
     }
-    // Stationnement personnel en cours
+
+    // renvoie null en attendant l'intégration du panneau de stationnement actif.
     @Override
     public VBox stationnementActif() {
         return null;
     }
-    // Ouverture d'un lien dans le navigateur
+
+    // ouvre le lien dans le navigateur par défaut via les services JavaFX.
     @Override
     public void ouvrirLien(String url) {
         getHostServices().showDocument(url);
     }
-    // Deconnexion de l'utilisateur
+
+    // efface le compte de la session puis revient au choix du profil.
     @Override
     public void deconnexion() {
         utilisateurConnecte = null;
         accueil();
     }
-    // Creation d'un bouton simple
+
+    // applique les mêmes dimensions préférées aux boutons simples.
     private Button bouton(String texte) {
         Button b = new Button(texte);
         b.setPrefWidth(340);
         b.setPrefHeight(50);
         return b;
     }
-    // Chargement d'une image
+
+    // charge une image depuis le dossier images du package ecocity.view.
     private ImageView icone(String nom, int taille) {
-        Image image = new Image(
-                Main.class.getResourceAsStream(
-                        "images/" + nom));
+        Image image = new Image(Main.class.getResourceAsStream("images/" + nom));
         ImageView vue = new ImageView(image);
+
+        // ajuste l'affichage à la taille demandée en conservant les proportions.
         vue.setFitWidth(taille);
         vue.setFitHeight(taille);
         vue.setPreserveRatio(true);
         return vue;
     }
-    // Creation d'un bouton avec image et description
-    private Button boutonProfil(String nom,
-            String description, String image) {
 
+    // construit un bouton de profil avec une icône, un titre et une description.
+    private Button boutonProfil(String nom, String description, String image) {
         ImageView symbole = icone(image, 29);
 
+        // centre l'icône dans un bloc de même taille pour tous les profils.
         VBox blocIcone = new VBox(symbole);
         blocIcone.setAlignment(Pos.CENTER);
         blocIcone.setMinSize(48, 48);
@@ -416,6 +468,7 @@ public class Main extends Application
         texte.getStyleClass().add("profil-description");
         texte.setWrapText(true);
 
+        // permet au texte de prendre l'espace disponible entre l'icône et la flèche.
         VBox informations = new VBox(4, titre, texte);
         informations.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(informations, Priority.ALWAYS);
@@ -432,20 +485,22 @@ public class Main extends Application
         b.setGraphic(ligne);
         b.setPrefSize(340, 84);
         b.setMaxWidth(340);
+
+        // fournit le nom du profil aux lecteurs d'écran.
         b.setAccessibleText(nom);
 
         return b;
     }
-    // Affichage d'une scene avec le style CSS
+
+    // affiche le nouvel écran dans la fenêtre principale avec le même style CSS.
     @Override
     public void afficher(VBox contenu) {
         Scene scene = new Scene(contenu, 430, 760);
-        scene.getStylesheets().add(
-                Main.class.getResource("style.css")
-                        .toExternalForm());
+        scene.getStylesheets().add(Main.class.getResource("style.css").toExternalForm());
         stage.setScene(scene);
     }
-    // Sauvegarde des donnees
+
+    // enregistre les données du contrôleur et renvoie le résultat de la sauvegarde.
     @Override
     public boolean enregistrerDonnees() {
         try {
@@ -453,12 +508,13 @@ public class Main extends Application
             return true;
         } catch (IOException e) {
             Alert alerte = new Alert(Alert.AlertType.ERROR);
-            alerte.setContentText(
-                    "Erreur lors de la sauvegarde.");
+            alerte.setContentText("Erreur lors de la sauvegarde.");
             alerte.showAndWait();
             return false;
         }
     }
+
+    // lance JavaFX, qui appelle ensuite la méthode start.
     public static void main(String[] args) {
         launch(args);
     }
