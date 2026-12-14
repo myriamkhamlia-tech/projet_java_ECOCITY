@@ -1,94 +1,289 @@
 
 .root {
-    -fx-background-color: #141414;
-    -fx-font-family: "Arial";
+    -fx-background-color: #FFFFFF;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-base: #FFFFFF;
+    -fx-accent: #649D24;
+    -fx-focus-color: #82B52A;
 }
 
+/* Textes */
+
 .label {
-    -fx-text-fill: white;
-    -fx-font-size: 16px;
+    -fx-text-fill: #141414;
 }
 
 .titre {
-    -fx-text-fill: #BEF264;
     -fx-font-size: 28px;
     -fx-font-weight: bold;
+    -fx-text-fill: #064D3B;
 }
 
 .sous-titre {
-    -fx-text-fill: white;
-    -fx-font-size: 24px;
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
+    -fx-text-fill: #141414;
 }
 
+.footer {
+    -fx-font-size: 12px;
+    -fx-text-fill: #626D66;
+}
+
+/* Boutons */
+
 .button {
-    -fx-background-color: #BEF264;
+    -fx-background-color: #C4F52D;
     -fx-text-fill: #141414;
-    -fx-font-size: 16px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-background-radius: 12px;
-    -fx-padding: 12px;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 12;
     -fx-cursor: hand;
 }
 
 .button:hover {
-    -fx-background-color: #A3E635;
+    -fx-background-color: #B1E523;
+}
+
+.button:pressed {
+    -fx-background-color: #A2D522;
+}
+
+.button:disabled {
+    -fx-opacity: 0.55;
 }
 
 .secondaire {
-    -fx-background-color: #252525;
-    -fx-text-fill: white;
-    -fx-border-color: #444444;
-    -fx-border-radius: 12px;
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #064D3B;
+    -fx-border-color: #DDE5DE;
+    -fx-border-radius: 14;
 }
 
 .secondaire:hover {
-    -fx-background-color: #353535;
+    -fx-background-color: #E8F2E7;
 }
 
-.text-field {
-    -fx-background-color: white;
-    -fx-background-radius: 10px;
-    -fx-font-size: 15px;
-    -fx-padding: 12px;
-    -fx-text-fill: #141414;
-    -fx-prompt-text-fill: #888888;
+/* Accueil */
+
+.accueil-page {
+    -fx-background-color: #FFFFFF;
 }
 
-.text-field:focused {
-    -fx-border-color: #BEF264;
-    -fx-border-radius: 10px;
-    -fx-border-width: 2px;
+.accueil-hero {
+    -fx-background-color: #064D3B;
+    -fx-background-image: url("images/design-accueil.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-radius: 22;
+    -fx-padding: 22;
+}
+
+.accueil-hero .titre {
+    -fx-font-size: 29px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.accueil-hero .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.accueil-hero .hero-message {
+    -fx-font-size: 14px;
+    -fx-text-fill: #DDF4B2;
+}
+
+/* Choix du profil */
+
+.profil-bouton {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E1E8E1;
+    -fx-border-width: 1;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 12;
+    -fx-alignment: center-left;
+}
+
+.profil-bouton:hover {
+    -fx-background-color: #EAF8C5;
+    -fx-border-color: #B3D96D;
+}
+
+.profil-citoyen {
+    -fx-background-color: #EAF8C5;
+    -fx-border-color: #B3D96D;
 }
 
 .profil-titre {
-    -fx-text-fill: #141414;
-    -fx-font-size: 18px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
+    -fx-text-fill: #141414;
 }
 
 .profil-description {
-    -fx-text-fill: #35431F;
     -fx-font-size: 12px;
     -fx-font-weight: normal;
+    -fx-text-fill: #56645A;
 }
 
 .profil-fleche {
-    -fx-text-fill: #141414;
-    -fx-font-size: 28px;
+    -fx-font-size: 25px;
+    -fx-text-fill: #064D3B;
 }
 
-.footer {
-    -fx-text-fill: #888888;
+.profil-icone {
+    -fx-background-color: #E1F3C9;
+    -fx-background-radius: 13;
+    -fx-padding: 9;
+}
+
+/* Connexion et inscription */
+
+.auth-page {
+    -fx-background-color: #FFFFFF;
+}
+
+.text-field, .password-field, .text-area {
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #141414;
+    -fx-prompt-text-fill: #707B74;
+    -fx-border-color: #E1E6E2;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+    -fx-font-size: 14px;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-border-color: #82B52A;
+    -fx-background-color: #FFFFFF;
+}
+
+.text-area .content {
+    -fx-background-color: #F5F6F7;
+}
+
+/* Listes et dates */
+
+.combo-box, .date-picker {
+    -fx-background-color: #F5F6F7;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #E1E6E2;
+    -fx-min-height: 42;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #141414;
+    -fx-padding: 8 10;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DDE5DE;
+}
+
+.list-cell:filled:selected,
+.list-cell:filled:hover {
+    -fx-background-color: #EAF8C5;
+    -fx-text-fill: #141414;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.date-picker .arrow-button,
+.combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker .arrow,
+.combo-box .arrow {
+    -fx-background-color: #064D3B;
+}
+
+/* Cases et choix */
+
+.check-box, .radio-button {
+    -fx-text-fill: #141414;
+    -fx-padding: 5;
+}
+
+.check-box .box, .radio-button .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #AAB7AC;
+    -fx-border-radius: 4;
+}
+
+.radio-button .radio {
+    -fx-border-radius: 20;
+}
+
+.check-box:selected .box,
+.radio-button:selected .radio {
+    -fx-background-color: #C4F52D;
+    -fx-border-color: #649D24;
+}
+
+.radio-button:selected .dot,
+.check-box:selected .mark {
+    -fx-background-color: #064D3B;
+}
+
+/* Scroll */
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: #FFFFFF;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #CCD7CE;
+    -fx-background-radius: 12;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+
+/* Messages */
+
+.hyperlink {
+    -fx-text-fill: #064D3B;
     -fx-font-size: 12px;
 }
 
-.erreur {
-    -fx-text-fill: #FF7777;
-    -fx-font-size: 14px;
+.erreur, .risk {
+    -fx-text-fill: #A92A24;
+    -fx-font-weight: bold;
 }
 
-.succes {
-    -fx-text-fill: #BEF264;
-    -fx-font-size: 14px;
+.succes, .safe {
+    -fx-text-fill: #17663D;
+    -fx-font-weight: bold;
+}
+
+/* Cartes */
+
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E0E7E1;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-padding: 14;
 }
