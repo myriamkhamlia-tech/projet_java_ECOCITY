@@ -1,0 +1,289 @@
+
+.root, .zone-page {
+    -fx-background-color: #FFFFFF;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+
+/* Textes */
+
+.label {
+    -fx-text-fill: #141414;
+    -fx-font-size: 14px;
+}
+
+.titre {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #064D3B;
+}
+
+.sous-titre {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #141414;
+}
+
+/* Boutons principaux */
+
+.button {
+    -fx-background-color: #C4F52D;
+    -fx-text-fill: #141414;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 14;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #B1E523;
+}
+
+.button:pressed {
+    -fx-background-color: #A2D522;
+}
+
+.button:disabled {
+    -fx-opacity: 0.55;
+}
+
+/* Boutons secondaires */
+
+.secondaire {
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #064D3B;
+    -fx-border-color: #DDE5DE;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+}
+
+.secondaire:hover {
+    -fx-background-color: #EAF8C5;
+    -fx-border-color: #B3D96D;
+}
+
+/* Cartes */
+
+.zone-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E0E7E1;
+    -fx-border-radius: 16;
+    -fx-padding: 15;
+    -fx-spacing: 10;
+}
+
+.zone-stat {
+    -fx-background-color: #F5F6F7;
+    -fx-background-radius: 16;
+    -fx-border-color: #E0E7E1;
+    -fx-border-radius: 16;
+    -fx-padding: 12;
+    -fx-alignment: center;
+}
+
+/* Champs de saisie */
+
+.text-field, .password-field, .text-area {
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #141414;
+    -fx-prompt-text-fill: #707B74;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #E1E6E2;
+    -fx-padding: 12;
+    -fx-font-size: 14px;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #82B52A;
+}
+
+.text-area .content {
+    -fx-background-color: #F5F6F7;
+}
+
+/* Scroll */
+
+.scroll-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: #FFFFFF;
+}
+
+.scroll-bar {
+    -fx-background-color: #FFFFFF;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #CCD7CE;
+    -fx-background-radius: 10;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+
+/* Listes deroulantes */
+
+.combo-box {
+    -fx-background-color: #F5F6F7;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #E1E6E2;
+    -fx-min-height: 42;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #141414;
+    -fx-padding: 8 10;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FFFFFF;
+}
+
+.list-cell:filled:hover,
+.list-cell:filled:selected {
+    -fx-background-color: #EAF8C5;
+    -fx-text-fill: #141414;
+}
+
+/* Date */
+
+.date-picker {
+    -fx-background-color: #F5F6F7;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #E1E6E2;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.date-picker .arrow-button,
+.combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker .arrow,
+.combo-box .arrow {
+    -fx-background-color: #064D3B;
+}
+
+/* Cases a cocher */
+
+.check-box {
+    -fx-text-fill: #141414;
+    -fx-font-size: 14px;
+}
+
+.check-box .box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #AAB7AC;
+    -fx-border-radius: 4;
+}
+
+.check-box:selected .box {
+    -fx-background-color: #C4F52D;
+    -fx-border-color: #649D24;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #064D3B;
+}
+
+/* Representation des zones */
+
+.map-drawing {
+    -fx-background-color: #E9F0E7;
+    -fx-background-radius: 16;
+    -fx-border-color: #DDE5DE;
+    -fx-border-radius: 16;
+    -fx-padding: 14;
+}
+
+/* Stationnement interdit */
+
+.erreur, .risk {
+    -fx-text-fill: #A92A24;
+    -fx-background-color: #FCE5E3;
+    -fx-background-radius: 10;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10;
+}
+
+/* Stationnement autorise */
+
+.succes, .safe {
+    -fx-text-fill: #17663D;
+    -fx-background-color: #E0F4DD;
+    -fx-background-radius: 10;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10;
+}
+
+/* Zone inconnue */
+
+.zone-inconnue {
+    -fx-text-fill: #85540D;
+    -fx-background-color: #FFF2D3;
+    -fx-background-radius: 10;
+    -fx-font-weight: bold;
+    -fx-padding: 10;
+}
+
+/* Liens LocationIQ et OpenStreetMap */
+
+.hyperlink {
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 11px;
+}
+
+.hyperlink:hover {
+    -fx-underline: true;
+}
+/* boutons de navigation */
+
+.citoyen-contenu .navigation-bouton {
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-padding: 10;
+    -fx-border-color: transparent;
+    -fx-background-radius: 12;
+}
+
+.citoyen-contenu .navigation-bouton:hover {
+    -fx-background-color: #EAF8C5;
+}
+.citoyen-contenu .succes {
+    -fx-background-color: #E0F4DD;
+    -fx-text-fill: #17663D;
+    -fx-padding: 14;
+    -fx-background-radius: 12;
+    -fx-font-weight: bold;
+}
+
+.citoyen-contenu .erreur {
+    -fx-background-color: #FCE5E3;
+    -fx-text-fill: #A92A24;
+    -fx-padding: 14;
+    -fx-background-radius: 12;
+    -fx-font-weight: bold;
+}
