@@ -244,3 +244,66 @@
     -fx-text-fill: #FFCC66;
     -fx-font-size: 16px;
 }
+
+/* entete du parking du gestionnaire */
+
+.gestion-entete {
+    -fx-background-color: #064D3B;
+    -fx-background-radius: 14;
+    -fx-padding: 15;
+}
+
+.parking-page .gestion-entete .gestion-nom {
+    -fx-text-fill: white;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.parking-page .gestion-entete .gestion-indication {
+    -fx-text-fill: #DAE9DF;
+    -fx-font-size: 12px;
+}
+
+.parking-page .gestion-entete .gestion-montant {
+    -fx-text-fill: #C4F52D;
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+
+/* nom du client */
+
+.parking-card .gestion-client {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+
+/* etats des reservations et des paiements */
+
+.parking-card .gestion-etat {
+    -fx-background-color: #F0F2F0;
+    -fx-background-radius: 8;
+    -fx-padding: 5 9;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.parking-card .gestion-actif {
+    -fx-background-color: #E0F4DD;
+    -fx-text-fill: #17663D;
+}
+
+.parking-card .gestion-reserve {
+    -fx-background-color: #FFF2D3;
+    -fx-text-fill: #956314;
+}
+
+
+/* bloc du temps restant */
+
+.gestion-chrono {
+    -fx-background-color: #EAF8C5;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+}
