@@ -20,6 +20,10 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import java.time.format.DateTimeFormatter;
+
 
 // affiche l'espace citoyen pour chercher une adresse et vérifier les règles de stationnement
 public class EspaceCitoyen {
@@ -51,13 +55,19 @@ public class EspaceCitoyen {
 
     // prépare le formulaire et les boutons qui permettent de vérifier un emplacement
     public void afficher() {
-        contenu = new VBox(15);
-        contenu.setPadding(new Insets(22));
+    	contenu = new VBox(10);
+    	contenu.getStyleClass().add("citoyen-contenu");
+        contenu.setPadding(new Insets(16));
         contenu.setAlignment(Pos.TOP_CENTER);
-        Label titre = new Label("Win theb tparki ?");
+        Label titre = new Label("Win Nparki ?");
         titre.getStyleClass().add("titre");
         Label bienvenue = new Label("Marhbe " + citoyen.getNom());
-        adresse = new TextField();
+
+        bienvenue.setGraphic(icone("bonjour.png", 18));
+
+        bienvenue.setContentDisplay(ContentDisplay.RIGHT);
+
+        bienvenue.setGraphicTextGap(5);        adresse = new TextField();
         adresse.setPromptText("nom de la rue ou quartier");
         // propose la date et l'heure actuelles avec une durée de 60 minutes par défaut
         date = new DatePicker(LocalDate.now());
@@ -74,17 +84,27 @@ public class EspaceCitoyen {
         selectionEnCours = false;
         zoneChoisie = null;
         localisation = bouton("Ma position");
+        localisation.setGraphic(icone("citoyen-position.png", 20));
         localisation.setOnAction(e -> localiserAutomatiquement());
         rechercherAdresse = bouton("rechercher l'adresse");
+
+        rechercherAdresse.setGraphic(
+                icone("citoyen-recherche.png", 20));
         rechercherAdresse.setOnAction(e -> chercherAdresses());
         Button verifier = bouton("confirmer l'adresse");
         verifier.setOnAction(e -> verifierEmplacement());
         Button tickets = bouton("Mes tickets");
+
+        tickets.setGraphic(
+                icone("citoyen-ticket.png", 20));
         tickets.getStyleClass().add("secondaire");
         tickets.setOnAction(e -> {
             navigation.ouvrirTickets();
         });
         Button quitter = bouton("Deconnexion");
+
+        quitter.setGraphic(
+                icone("citoyen-quitter.png", 20));
         quitter.getStyleClass().add("secondaire");
         quitter.setOnAction(e -> {
             navigation.deconnexion();
@@ -92,8 +112,16 @@ public class EspaceCitoyen {
         VBox entete = new VBox(5, bienvenue, titre);
         entete.setAlignment(Pos.CENTER_LEFT);
         entete.setMaxWidth(Double.MAX_VALUE);
-        contenu.getChildren().add(entete);
-        // ajoute le panneau du stationnement en cours quand il est disponible
+     // regroupe le titre et le logo
+
+        HBox haut = new HBox(10,
+                entete, icone("location.png", 42));
+
+        haut.setAlignment(Pos.CENTER_LEFT);
+
+        HBox.setHgrow(entete, Priority.ALWAYS);
+
+        contenu.getChildren().add(haut);        // ajoute le panneau du stationnement en cours quand il est disponible
         VBox stationnement = navigation.stationnementActif();
         if (stationnement != null) {
             contenu.getChildren().add(stationnement);
@@ -103,7 +131,7 @@ public class EspaceCitoyen {
         Label titreRecherche = new Label("Win enti ?");
         titreRecherche.getStyleClass().add("sous-titre");
         localisation.getStyleClass().add("secondaire");
-        VBox rechercheAdresse = new VBox(10,
+        VBox rechercheAdresse = new VBox(7,
                 titreRecherche, adresse, rechercherAdresse,
                 suggestions, localisation, attribution());
         rechercheAdresse.getStyleClass().add("zone-card");
@@ -111,16 +139,54 @@ public class EspaceCitoyen {
         // réunit la date, l'heure et la durée du stationnement à vérifier
         Label titreConditions = new Label("Stationnement");
         titreConditions.getStyleClass().add("sous-titre");
-        VBox conditions = new VBox(10,
-                titreConditions,
-                new Label("Nhar"), date,
-                new Label("Wa9t"), heure,
-                new Label("Duree en minutes"), duree,
-                verifier);
+
+	     // regroupe l'heure et la durée sur la même ligne
+	
+        // ajoute les icones aux informations de stationnement
+
+        Label labelDate = new Label("Nhar");
+        labelDate.setGraphic(icone("citoyen-calendrier.png", 17));
+        Label labelHeure = new Label("Wa9t");
+        labelHeure.setGraphic(icone("citoyen-heure.png", 17));
+
+        Label labelDuree = new Label("Duree en minutes");
+        labelDuree.setGraphic(icone("citoyen-duree.png", 17));
+
+        VBox blocHeure = new VBox(5, labelHeure, heure);
+
+        VBox blocDuree = new VBox(5, labelDuree, duree);
+	
+	     blocHeure.setMaxWidth(Double.MAX_VALUE);
+	     blocDuree.setMaxWidth(Double.MAX_VALUE);
+	
+	     heure.setMaxWidth(Double.MAX_VALUE);
+	     duree.setMaxWidth(Double.MAX_VALUE);
+	
+	     HBox ligneHoraire = new HBox(10,
+	             blocHeure, blocDuree);
+	
+	     HBox.setHgrow(blocHeure, Priority.ALWAYS);
+	     HBox.setHgrow(blocDuree, Priority.ALWAYS);
+	
+	
+	     // regroupe les informations du stationnement
+	
+	     VBox conditions = new VBox(7,
+	    	        titreConditions,
+	    	        labelDate,
+	    	        date,
+	    	        ligneHoraire,
+	    	        verifier);
+
         conditions.getStyleClass().add("zone-card");
         conditions.setMaxWidth(Double.MAX_VALUE);
         // partage la largeur disponible entre les boutons de tickets et de déconnexion
         HBox actions = new HBox(10, tickets, quitter);
+        tickets.setContentDisplay(ContentDisplay.TOP);
+        quitter.setContentDisplay(ContentDisplay.TOP);
+
+        tickets.getStyleClass().add("navigation-bouton");
+        quitter.getStyleClass().add("navigation-bouton");
         tickets.setMinWidth(0);
         quitter.setMinWidth(0);
         tickets.setMaxWidth(Double.MAX_VALUE);
@@ -130,8 +196,8 @@ public class EspaceCitoyen {
         contenu.getChildren().addAll(
                 rechercheAdresse,
                 conditions,
-                carte,
                 resultat,
+                carte,
                 actions
         );
         // efface les anciennes coordonnées si le citoyen change l'adresse
@@ -427,17 +493,19 @@ public class EspaceCitoyen {
     private void afficherResultat(Zone zone, LocalDateTime arrivee, int minutes) {
         boolean autorisee = zone.estAutorisee(arrivee, minutes);
         Label nom = new Label(zone.getNom());
+        nom.getStyleClass().add("sous-titre");
         nom.setWrapText(true);
+
         Label statut = new Label();
         statut.setWrapText(true);
+        statut.setMaxWidth(Double.MAX_VALUE);
         resultat.getChildren().add(nom);
         if (autorisee) {
-            statut.setText("Tnajem taparki !");
-            statut.getStyleClass().add("succes");
+        	statut.setText("✓  Tnajem tparki !");            statut.getStyleClass().add("succes");
             resultat.getChildren().add(statut);
         } else {
             // donne le motif et les horaires de l'interdiction
-            statut.setText("Rod belek mel sabot !");
+            statut.setText("⚠  Rod belek mel sabot !");
             statut.getStyleClass().add("erreur");
             Label motif = new Label("Motif : " + zone.getMotif());
             motif.setWrapText(true);
@@ -460,8 +528,10 @@ public class EspaceCitoyen {
             resultat.getChildren().add(parkings);
         }
         // calcule l'heure de départ prévue en ajoutant la durée à l'heure d'arrivée
-        Label sortie = new Label("Fin prevue : " + arrivee.plusMinutes(minutes));
-        sortie.setWrapText(true);
+        Label sortie = new Label("Fin prevue : "
+                + arrivee.plusMinutes(minutes).format(
+                        DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm")));      
+             sortie.setWrapText(true);
         Label information = new Label(
                 "Resultat selon les regles enregistrees. "
                         + "Place libre sur voirie non garantie.");
@@ -480,6 +550,24 @@ public class EspaceCitoyen {
         ligne.getChildren().addAll(locationiq, osm);
         return ligne;
     }
+    
+
+	 // charge une icone et adapte sa taille
+	
+	 private ImageView icone(String nom, int taille) {
+	
+	     Image image = new Image(
+	             getClass().getResourceAsStream("images/" + nom));
+	
+	     ImageView vue = new ImageView(image);
+	
+	     vue.setFitWidth(taille);
+	     vue.setFitHeight(taille);
+	     vue.setPreserveRatio(true);
+	
+	     return vue;
+	 }
+
 
     // donne aux boutons une taille commune et permet au texte long de passer à la ligne
     private Button bouton(String texte) {
