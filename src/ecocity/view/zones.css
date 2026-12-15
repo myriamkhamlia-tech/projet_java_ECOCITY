@@ -257,3 +257,33 @@
 .hyperlink:hover {
     -fx-underline: true;
 }
+/* boutons de navigation */
+
+.citoyen-contenu .navigation-bouton {
+    -fx-background-color: #F5F6F7;
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-padding: 10;
+    -fx-border-color: transparent;
+    -fx-background-radius: 12;
+}
+
+.citoyen-contenu .navigation-bouton:hover {
+    -fx-background-color: #EAF8C5;
+}
+.citoyen-contenu .succes {
+    -fx-background-color: #E0F4DD;
+    -fx-text-fill: #17663D;
+    -fx-padding: 14;
+    -fx-background-radius: 12;
+    -fx-font-weight: bold;
+}
+
+.citoyen-contenu .erreur {
+    -fx-background-color: #FCE5E3;
+    -fx-text-fill: #A92A24;
+    -fx-padding: 14;
+    -fx-background-radius: 12;
+    -fx-font-weight: bold;
+}
