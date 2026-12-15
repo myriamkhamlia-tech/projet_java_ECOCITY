@@ -41,7 +41,7 @@ public class EspaceParking {
     }
 
     private void afficherListe() {
-        VBox contenu = page("Parkinget a9reb lik");
+        VBox contenu = page("Parkings à proximité");
         contenu.getChildren().add(info(
                 "Parkings de demonstration. Distance a vol d'oiseau."));
         try {
@@ -58,7 +58,7 @@ public class EspaceParking {
                 Button voir = bouton("Voir le parking");
                 voir.setOnAction(e -> afficherParking(p));
 
-                Button route = secondaire("Warini ethniya");
+                Button route = secondaire("Voir l'itinéraire");
                 route.setOnAction(e -> itineraire(p));
 
                 fiche.getChildren().addAll(nom, info(p.getAdresse()),
@@ -87,10 +87,10 @@ public class EspaceParking {
         placeChoisie = null;
         VBox contenu = page(p.getNom());
 
-        Button route = secondaire("Warini ethniya");
+        Button route = secondaire("Voir l'itinéraire");
         route.setOnAction(e -> itineraire(p));
 
-        Label selection = info("Ikhtar blassa fergha.");
+        Label selection = info("Sélectionnez une place libre");
         VBox details = carte();
         details.getChildren().add(selection);
 
@@ -180,15 +180,26 @@ public class EspaceParking {
             }
         });
 
-        Button retour = secondaire("Arja3 lel parkings");
+        Button retour = secondaire("Retour aux parkings");
         retour.setOnAction(e -> afficherListe());
+        retour.getStyleClass().add("parking-retour");
 
         contenu.getChildren().addAll(info(p.getAdresse()), route, plan,
                 details, info("Tarif horaire : "
                 + prix(p.getTarifHoraireMillimes())),
-                new Label("Nhar"), jour,
-                new Label("Wa9t"), heure,
-                new Label("Duree en minutes"), duree,
+                new Label("Date d'arrivée"), jour,
+                new Label("Heure d'arrivée"), heure,
+                new Label("Durée du stationnement (min)"), duree,
+                total, reserver, retour);
+
+        ajouterNavigation(contenu);
+        afficherPage(contenu);
+        contenu.getChildren().addAll(info(p.getAdresse()), route, plan,
+                details, info("Tarif horaire : "
+                + prix(p.getTarifHoraireMillimes())),
+                new Label("Date d'arrivée"), jour,
+                new Label("Heure d'arrivée"), heure,
+                new Label("Durée du stationnement (min)"), duree,
                 total, reserver, retour);
 
         ajouterNavigation(contenu);
@@ -240,9 +251,9 @@ public class EspaceParking {
             }
         });
 
-        Button retour = secondaire("Arja3");
+        Button retour = secondaire("Retour");
         retour.setOnAction(e -> afficherParking(p));
-
+        retour.getStyleClass().add("parking-retour");
         contenu.getChildren().addAll(fiche, carte, guichet,
                 info("Aucun paiement bancaire reel."),
                 confirmer, retour);
@@ -322,7 +333,7 @@ public class EspaceParking {
             chrono.getStyleClass().add("chrono-personnel");
 
             fiche.getChildren().addAll(
-                    new Label("Wa9t elli mezellek"), chrono,
+                    new Label("Temps restant"), chrono,
                     info("La place reste occupee jusqu'a la sortie validee."));
 
         } else if (r.getEtat() == Reservation.Etat.RESERVEE) {
@@ -335,7 +346,7 @@ public class EspaceParking {
         if (r.getEtat() == Reservation.Etat.RESERVEE
                 || r.getEtat() == Reservation.Etat.ACTIVE) {
 
-            Button route = secondaire("Warini ethniya");
+            Button route = secondaire("Voir l'itinéraire");
             route.setOnAction(e -> itineraire(r.getParking()));
             contenu.getChildren().add(route);
         }
@@ -445,19 +456,42 @@ public class EspaceParking {
         return b;
     }
 
+
+ // affiche les boutons de navigation sur une seule ligne
     private void ajouterNavigation(VBox contenu) {
-        Button accueil = secondaire("Accueil citoyen");
+
+        Button accueil = secondaire("Accueil");
         accueil.setOnAction(e -> navigation.retourCitoyen());
 
         Button tickets = secondaire("Mes tickets");
         tickets.setOnAction(e -> afficherTickets());
 
-        Button quitter = secondaire("Deconnexion");
+        Button quitter = secondaire("Quitter");
         quitter.setOnAction(e -> navigation.deconnexion());
 
-        contenu.getChildren().addAll(accueil, tickets, quitter);
-    }
+        accueil.getStyleClass().add("parking-navigation");
+        tickets.getStyleClass().add("parking-navigation");
+        quitter.getStyleClass().add("parking-navigation");
 
+        accueil.setPrefWidth(100);
+        tickets.setPrefWidth(100);
+        quitter.setPrefWidth(100);
+
+        accueil.setMinWidth(0);
+        tickets.setMinWidth(0);
+        quitter.setMinWidth(0);
+
+        HBox.setHgrow(accueil, Priority.ALWAYS);
+        HBox.setHgrow(tickets, Priority.ALWAYS);
+        HBox.setHgrow(quitter, Priority.ALWAYS);
+
+        HBox barre = new HBox(8, accueil, tickets, quitter);
+
+        contenu.getChildren().add(barre);
+    }
+    
+    
+    
     private void afficherPage(VBox contenu) {
         ScrollPane scroll = new ScrollPane(contenu);
         scroll.setFitToWidth(true);
