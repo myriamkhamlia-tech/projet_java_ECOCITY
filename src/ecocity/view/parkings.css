@@ -1,30 +1,42 @@
+/* fond des interfaces parking */
 
-.parking-page, .parking-page .scroll-pane,
+.parking-page,
+.parking-page .scroll-pane,
 .parking-page .scroll-pane > .viewport {
-    -fx-background-color: #141414;
-    -fx-background: #141414;
+    -fx-background-color: #F5F6F7;
 }
 
-.parking-page .label, .parking-card .label {
-    -fx-text-fill: white;
-    -fx-font-family: Arial;
+
+/* textes et titres */
+
+.parking-page .label,
+.parking-card .label {
+    -fx-text-fill: #141414;
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
 }
 
-.parking-page .parking-titre, .parking-card .parking-titre {
-    -fx-text-fill: #BEF264;
+.parking-page .parking-titre,
+.parking-card .parking-titre {
+    -fx-text-fill: #064D3B;
     -fx-font-size: 21px;
     -fx-font-weight: bold;
 }
 
-.parking-page .parking-info, .parking-card .parking-info {
-    -fx-text-fill: #C3C7C0;
+.parking-page .parking-info,
+.parking-card .parking-info {
+    -fx-text-fill: #66716B;
     -fx-font-size: 12px;
 }
 
+
+/* cartes des parkings et reservations */
+
 .parking-card {
-    -fx-background-color: #252525;
-    -fx-background-radius: 12;
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #E1E6E2;
+    -fx-border-radius: 14;
     -fx-padding: 12;
 }
 
@@ -33,22 +45,37 @@
     -fx-font-size: 17px;
 }
 
-.parking-page .parking-bouton, .parking-card .parking-bouton {
-    -fx-background-color: #BEF264;
+
+/* boutons principaux */
+
+.parking-page .parking-bouton,
+.parking-card .parking-bouton {
+    -fx-background-color: #C4F52D;
     -fx-text-fill: #141414;
-    -fx-font-size: 14px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-background-radius: 10;
-    -fx-padding: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 10;
     -fx-cursor: hand;
 }
 
-.parking-page .parking-secondaire, .parking-card .parking-secondaire {
-    -fx-background-color: #252525;
-    -fx-text-fill: white;
-    -fx-border-color: #555555;
-    -fx-border-radius: 10;
+.parking-bouton:hover {
+    -fx-background-color: #B1E523;
 }
+
+
+/* boutons secondaires */
+
+.parking-page .parking-secondaire,
+.parking-card .parking-secondaire {
+    -fx-background-color: white;
+    -fx-text-fill: #064D3B;
+    -fx-border-color: #DCE3DD;
+    -fx-border-radius: 12;
+}
+
+
+/* couleurs des places */
 
 .parking-page .place-parking {
     -fx-background-radius: 8;
@@ -57,12 +84,20 @@
     -fx-cursor: hand;
 }
 
-.parking-page .place-libre { -fx-background-color: #304735; }
-.parking-page .place-reservee { -fx-background-color: #654D26; }
-.parking-page .place-occupee { -fx-background-color: #563032; }
+.parking-page .place-libre {
+    -fx-background-color: #D5EED5;
+}
+
+.parking-page .place-reservee {
+    -fx-background-color: #FCE9BE;
+}
+
+.parking-page .place-occupee {
+    -fx-background-color: #F5C5C5;
+}
 
 .parking-page .place-parking:focused {
-    -fx-border-color: #BEF264;
+    -fx-border-color: #064D3B;
     -fx-border-width: 2;
 }
 
@@ -71,46 +106,204 @@
 }
 
 .parking-page .place-parking .symbole-parking {
-    -fx-text-fill: #BEF264;
+    -fx-text-fill: #17663D;
     -fx-font-size: 28px;
     -fx-font-weight: bold;
 }
 
-.parking-card .stat-libre, .parking-card .stat-reservee,
+
+/* statistiques du parking */
+
+.parking-card .stat-libre,
+.parking-card .stat-reservee,
 .parking-card .stat-occupee {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
 }
 
-.parking-card .stat-libre { -fx-text-fill: #BEF264; }
-.parking-card .stat-reservee { -fx-text-fill: #FBBF24; }
-.parking-card .stat-occupee { -fx-text-fill: #FF8888; }
+.parking-card .stat-libre {
+    -fx-text-fill: #17663D;
+}
 
-.parking-card .chrono-parking, .parking-page .chrono-parking {
+.parking-card .stat-reservee {
+    -fx-text-fill: #B77916;
+}
+
+.parking-card .stat-occupee {
+    -fx-text-fill: #C0392B;
+}
+
+
+/* chronometres */
+
+.parking-card .chrono-parking,
+.parking-page .chrono-parking {
     -fx-font-family: "Consolas";
     -fx-font-weight: bold;
-    -fx-text-fill: white;
+    -fx-text-fill: #064D3B;
     -fx-text-alignment: center;
 }
 
-.parking-card .chrono-personnel, .parking-page .chrono-personnel {
+.parking-card .chrono-personnel,
+.parking-page .chrono-personnel {
     -fx-font-size: 26px;
-    -fx-text-fill: #BEF264;
+    -fx-text-fill: #064D3B;
 }
 
-.parking-card .chrono-alerte, .parking-page .chrono-alerte {
-    -fx-text-fill: #FBBF24;
+.parking-card .chrono-alerte,
+.parking-page .chrono-alerte {
+    -fx-text-fill: #C0392B;
 }
 
-.parking-page .radio-button { -fx-text-fill: white; }
 
-.parking-page .text-field, .parking-page .combo-box,
-.parking-page .date-picker {
-    -fx-background-color: white;
-    -fx-background-radius: 8;
+/* champs de saisie */
+
+.parking-page .radio-button {
     -fx-text-fill: #141414;
 }
 
-.parking-page .combo-box .list-cell { -fx-text-fill: #141414; }
-.parking-page .scroll-bar { -fx-background-color: #141414; }
-.parking-page .scroll-bar .thumb { -fx-background-color: #555555; }
+.parking-page .text-field,
+.parking-page .combo-box,
+.parking-page .date-picker {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #DCE3DD;
+    -fx-border-radius: 8;
+    -fx-text-fill: #141414;
+}
+
+.parking-page .combo-box .list-cell {
+    -fx-text-fill: #141414;
+}
+
+
+/* barre de defilement */
+
+.parking-page .scroll-bar {
+    -fx-background-color: #F5F6F7;
+}
+
+.parking-page .scroll-bar .thumb {
+    -fx-background-color: #C7D1CA;
+    -fx-background-radius: 10;
+}
+
+/* boutons de navigation compacts */
+
+.parking-page .parking-navigation {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-padding: 9 4;
+    -fx-background-color: white;
+    -fx-border-color: #DCE3DD;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+
+/* effet au survol des boutons secondaires */
+
+.parking-page .parking-secondaire:hover {
+    -fx-background-color: #EAF8C5;
+}
+
+
+/* bouton de retour */
+
+.parking-page .parking-retour {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #064D3B;
+    -fx-font-weight: normal;
+    -fx-padding: 6;
+}
+
+/* cercle du chronometre personnel */
+
+.chrono-cercle {
+    -fx-background-color: #064D3B;
+    -fx-background-radius: 100;
+    -fx-border-color: #C4F52D;
+    -fx-border-radius: 100;
+    -fx-border-width: 5;
+    -fx-padding: 15;
+}
+
+.parking-card .chrono-cercle .label {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+
+.parking-card .chrono-cercle .chrono-personnel {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C4F52D;
+}
+
+.parking-card .chrono-cercle .chrono-alerte {
+    -fx-text-fill: #FFCC66;
+    -fx-font-size: 16px;
+}
+
+/* entete du parking du gestionnaire */
+
+.gestion-entete {
+    -fx-background-color: #064D3B;
+    -fx-background-radius: 14;
+    -fx-padding: 15;
+}
+
+.parking-page .gestion-entete .gestion-nom {
+    -fx-text-fill: white;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.parking-page .gestion-entete .gestion-indication {
+    -fx-text-fill: #DAE9DF;
+    -fx-font-size: 12px;
+}
+
+.parking-page .gestion-entete .gestion-montant {
+    -fx-text-fill: #C4F52D;
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+
+/* nom du client */
+
+.parking-card .gestion-client {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+
+/* etats des reservations et des paiements */
+
+.parking-card .gestion-etat {
+    -fx-background-color: #F0F2F0;
+    -fx-background-radius: 8;
+    -fx-padding: 5 9;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.parking-card .gestion-actif {
+    -fx-background-color: #E0F4DD;
+    -fx-text-fill: #17663D;
+}
+
+.parking-card .gestion-reserve {
+    -fx-background-color: #FFF2D3;
+    -fx-text-fill: #956314;
+}
+
+
+/* bloc du temps restant */
+
+.gestion-chrono {
+    -fx-background-color: #EAF8C5;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+}

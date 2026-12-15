@@ -12,6 +12,7 @@ import java.util.Locale;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.geometry.Pos;
 
 public class EspaceParking {
     private ParkingController controller;
@@ -41,7 +42,7 @@ public class EspaceParking {
     }
 
     private void afficherListe() {
-        VBox contenu = page("Parkinget a9reb lik");
+        VBox contenu = page("Parkings à proximité");
         contenu.getChildren().add(info(
                 "Parkings de demonstration. Distance a vol d'oiseau."));
         try {
@@ -58,7 +59,7 @@ public class EspaceParking {
                 Button voir = bouton("Voir le parking");
                 voir.setOnAction(e -> afficherParking(p));
 
-                Button route = secondaire("Warini ethniya");
+                Button route = secondaire("Voir l'itinéraire");
                 route.setOnAction(e -> itineraire(p));
 
                 fiche.getChildren().addAll(nom, info(p.getAdresse()),
@@ -87,10 +88,10 @@ public class EspaceParking {
         placeChoisie = null;
         VBox contenu = page(p.getNom());
 
-        Button route = secondaire("Warini ethniya");
+        Button route = secondaire("Voir l'itinéraire");
         route.setOnAction(e -> itineraire(p));
 
-        Label selection = info("Ikhtar blassa fergha.");
+        Label selection = info("Sélectionnez une place libre");
         VBox details = carte();
         details.getChildren().add(selection);
 
@@ -116,7 +117,7 @@ public class EspaceParking {
 
                 if (place.getEtat() == Place.Etat.OCCUPEE) {
                     details.getChildren().addAll(
-                            new Chronometre(place::tempsRestant, false),
+                            new Chronometre(place, false),
                             info("La sortie doit etre confirmee par le gestionnaire."));
                 } else {
                     details.getChildren().add(
@@ -180,17 +181,22 @@ public class EspaceParking {
             }
         });
 
-        Button retour = secondaire("Arja3 lel parkings");
+        // permet de revenir a la liste des parkings
+        Button retour = secondaire("Retour aux parkings");
         retour.setOnAction(e -> afficherListe());
+        retour.getStyleClass().add("parking-retour");
 
-        contenu.getChildren().addAll(info(p.getAdresse()), route, plan,
+        // regroupe le plan et les informations de reservation
+        contenu.getChildren().addAll(
+                info(p.getAdresse()), route, plan,
                 details, info("Tarif horaire : "
                 + prix(p.getTarifHoraireMillimes())),
-                new Label("Nhar"), jour,
-                new Label("Wa9t"), heure,
-                new Label("Duree en minutes"), duree,
+                new Label("Date d'arrivée"), jour,
+                new Label("Heure d'arrivée"), heure,
+                new Label("Durée du stationnement (min)"), duree,
                 total, reserver, retour);
 
+        // ajoute la navigation et affiche la page
         ajouterNavigation(contenu);
         afficherPage(contenu);
     }
@@ -240,9 +246,9 @@ public class EspaceParking {
             }
         });
 
-        Button retour = secondaire("Arja3");
+        Button retour = secondaire("Retour");
         retour.setOnAction(e -> afficherParking(p));
-
+        retour.getStyleClass().add("parking-retour");
         contenu.getChildren().addAll(fiche, carte, guichet,
                 info("Aucun paiement bancaire reel."),
                 confirmer, retour);
@@ -275,7 +281,7 @@ public class EspaceParking {
 
             if (r.getEtat() == Reservation.Etat.ACTIVE) {
                 fiche.getChildren().add(new Chronometre(
-                        r.getTicket()::tempsRestant, true));
+                        r.getTicket(), true));
             }
 
             Button voir = bouton("Voir ticket " + r.getId());
@@ -317,17 +323,18 @@ public class EspaceParking {
                     info("Fin prevue : " + date(t.getDateFin())));
         }
 
+        // affiche le temps restant si le stationnement est actif
         if (r.getEtat() == Reservation.Etat.ACTIVE && t != null) {
-            Chronometre chrono = new Chronometre(t::tempsRestant, true);
-            chrono.getStyleClass().add("chrono-personnel");
 
             fiche.getChildren().addAll(
-                    new Label("Wa9t elli mezellek"), chrono,
-                    info("La place reste occupee jusqu'a la sortie validee."));
+                    blocChronometre(t),
+                    info("La place reste occupée jusqu'à la sortie validée."));
 
+        // informe le citoyen si son stationnement n'a pas encore commence
         } else if (r.getEtat() == Reservation.Etat.RESERVEE) {
+
             fiche.getChildren().add(
-                    info("Le chrono demarre a l'entree reelle."));
+                    info("Le chronomètre démarre à l'entrée réelle."));
         }
 
         contenu.getChildren().add(fiche);
@@ -335,7 +342,7 @@ public class EspaceParking {
         if (r.getEtat() == Reservation.Etat.RESERVEE
                 || r.getEtat() == Reservation.Etat.ACTIVE) {
 
-            Button route = secondaire("Warini ethniya");
+            Button route = secondaire("Voir l'itinéraire");
             route.setOnAction(e -> itineraire(r.getParking()));
             contenu.getChildren().add(route);
         }
@@ -367,33 +374,64 @@ public class EspaceParking {
         afficherPage(contenu);
     }
 
-    // Bloc appele par l'espace citoyen de Mariem
+    // construit la fiche du stationnement actif dans l'espace citoyen
     public VBox stationnementActif() {
+
+        // recupere la reservation active du citoyen connecte
         Reservation r = controller.ticket((Citoyen) citoyen);
 
+        // verifie que le citoyen possede un stationnement actif
         if (r == null || r.getEtat() != Reservation.Etat.ACTIVE) {
             return null;
         }
 
+        // cree la fiche et applique le style des parkings
         VBox fiche = carte();
-        fiche.getStylesheets().add(getClass().getResource("parkings.css")
-                .toExternalForm());
 
-        Chronometre chrono = new Chronometre(
-                r.getTicket()::tempsRestant, true);
-        chrono.getStyleClass().add("chrono-personnel");
+        fiche.getStylesheets().add(getClass()
+                .getResource("parkings.css").toExternalForm());
 
+        // permet de consulter les informations completes du ticket
         Button voir = bouton("Voir mon ticket");
         voir.setOnAction(e -> afficherTicket(r));
 
-        fiche.getChildren().addAll(titre("Stationnement en cours"),
+        // regroupe le nom du parking et le numero de la place
+        // affiche le chronometre dans son cercle
+        fiche.getChildren().addAll(
+                titre("Stationnement en cours"),
                 info(r.getParking().getNom() + " | P"
                         + r.getPlace().getNumero()),
-                new Label("Wa9t elli mezellek"), chrono, voir);
+                blocChronometre(r.getTicket()),
+                voir);
 
         return fiche;
     }
+ // construit le bloc graphique du temps restant
+    private VBox blocChronometre(Ticket ticket) {
 
+        // cree le chronometre a partir du ticket actif
+        Chronometre chrono = new Chronometre(ticket, true);
+        chrono.getStyleClass().add("chrono-personnel");
+
+        Label texte = new Label("Temps restant");
+
+        // place le chronometre et son titre dans un cercle
+        VBox cercle = new VBox(8, texte, chrono);
+        cercle.setAlignment(Pos.CENTER);
+
+        cercle.setMinSize(180, 180);
+        cercle.setPrefSize(180, 180);
+        cercle.setMaxSize(180, 180);
+
+        cercle.getStyleClass().add("chrono-cercle");
+
+        // centre le cercle dans la fiche de stationnement
+        VBox bloc = new VBox(cercle);
+        bloc.setAlignment(Pos.CENTER);
+
+        return bloc;
+    }
+    
     // Methodes utilitaires
     private String prix(long millimes) {
         return String.format(Locale.US, "%.3f DT", millimes / 1000.0);
@@ -445,19 +483,42 @@ public class EspaceParking {
         return b;
     }
 
+
+ // affiche les boutons de navigation sur une seule ligne
     private void ajouterNavigation(VBox contenu) {
-        Button accueil = secondaire("Accueil citoyen");
+
+        Button accueil = secondaire("Accueil");
         accueil.setOnAction(e -> navigation.retourCitoyen());
 
         Button tickets = secondaire("Mes tickets");
         tickets.setOnAction(e -> afficherTickets());
 
-        Button quitter = secondaire("Deconnexion");
+        Button quitter = secondaire("Quitter");
         quitter.setOnAction(e -> navigation.deconnexion());
 
-        contenu.getChildren().addAll(accueil, tickets, quitter);
-    }
+        accueil.getStyleClass().add("parking-navigation");
+        tickets.getStyleClass().add("parking-navigation");
+        quitter.getStyleClass().add("parking-navigation");
 
+        accueil.setPrefWidth(100);
+        tickets.setPrefWidth(100);
+        quitter.setPrefWidth(100);
+
+        accueil.setMinWidth(0);
+        tickets.setMinWidth(0);
+        quitter.setMinWidth(0);
+
+        HBox.setHgrow(accueil, Priority.ALWAYS);
+        HBox.setHgrow(tickets, Priority.ALWAYS);
+        HBox.setHgrow(quitter, Priority.ALWAYS);
+
+        HBox barre = new HBox(8, accueil, tickets, quitter);
+
+        contenu.getChildren().add(barre);
+    }
+    
+    
+    
     private void afficherPage(VBox contenu) {
         ScrollPane scroll = new ScrollPane(contenu);
         scroll.setFitToWidth(true);

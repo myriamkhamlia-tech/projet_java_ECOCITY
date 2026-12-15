@@ -17,6 +17,9 @@ import javafx.geometry.Pos;
 
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import java.net.URL;
 
 public class EspaceMunicipal {
 
@@ -34,228 +37,226 @@ public class EspaceMunicipal {
         this.navigation = navigation;
     }
 
-    // Interface principale de la municipalite
-
+    // affiche l'interface principale de l'agent municipal
     public void afficher() {
 
+        // verifie que l'utilisateur possede le role municipal
         if (agent == null
                 || !"Baladiya".equals(agent.getRole())) {
 
             navigation.deconnexion();
-
             return;
         }
 
-        VBox contenu = new VBox(15);
+        VBox contenu = new VBox(12);
+        contenu.setPadding(new Insets(16));
+        contenu.setAlignment(Pos.TOP_CENTER);
 
-        contenu.setPadding(new Insets(25));
+        // affiche le message de bienvenue avec son icone
+        Label bienvenue = new Label("Marhbe " + agent.getNom());
+        bienvenue.getStyleClass().add("municipal-bienvenue");
+        bienvenue.setGraphic(icone("bonjour.png", 18));
+        bienvenue.setContentDisplay(ContentDisplay.RIGHT);
 
-        contenu.setAlignment(Pos.CENTER);
-
-        Label titre = new Label("Espace Baladiya");
-
+        Label titre = new Label("Espace municipal");
         titre.getStyleClass().add("titre");
 
-        Label bienvenue = new Label(
-                "Marhbe " + agent.getNom());
+        // regroupe le titre et le logo de l'application
+        VBox textes = new VBox(5, bienvenue, titre);
+        HBox.setHgrow(textes, Priority.ALWAYS);
 
-        Label message = new Label(
-                "Gestion des zones");
+        HBox entete = new HBox(10,
+                textes, icone("location.png", 45));
 
+        entete.setAlignment(Pos.CENTER_LEFT);
+
+        // permet d'ouvrir le formulaire d'ajout d'une zone
+        Button ajouter = bouton("+ Ajouter une zone");
+        ajouter.setOnAction(e -> formulaire(null));
+
+        Label message = new Label("Zones enregistrées");
         message.getStyleClass().add("sous-titre");
+        message.setMaxWidth(Double.MAX_VALUE);
 
         contenu.getChildren().addAll(
-                titre,
-                bienvenue,
+                entete,
                 statistiques(),
-                message
-        );
+                ajouter,
+                message);
 
+        // affiche une fiche pour chaque zone enregistree
         for (Zone z : controller.getZones()) {
 
-            contenu.getChildren().add(
-                    ficheZone(z));
+            contenu.getChildren().add(ficheZone(z));
         }
 
+        // affiche un message si aucune zone n'est disponible
         if (controller.getZones().isEmpty()) {
 
             contenu.getChildren().add(
-                    new Label("Aucune zone enregistree"));
+                    new Label("Aucune zone enregistrée"));
         }
 
-        Button ajouter = bouton("Zid zone");
-
-        ajouter.setOnAction(
-                e -> formulaire(null));
-
-        Button quitter = bouton("Deconnexion");
-
+        // permet a l'agent municipal de fermer sa session
+        Button quitter = bouton("Déconnexion");
         quitter.getStyleClass().add("secondaire");
+        quitter.setGraphic(icone("citoyen-quitter.png", 20));
+        quitter.setGraphicTextGap(8);
+        quitter.setOnAction(e -> navigation.deconnexion());
 
-        quitter.setOnAction(
-                e -> navigation.deconnexion());
-
-        contenu.getChildren().addAll(
-                ajouter, quitter);
+        contenu.getChildren().add(quitter);
 
         afficherPage(contenu);
     }
 
-    // Nombre de zones
-
+    // calcule le nombre de zones avec et sans restriction
     private HBox statistiques() {
 
         int autorisees = 0;
         int interdites = 0;
 
+        // compte les zones selon leur type de reglementation
         for (Zone z : controller.getZones()) {
 
             if (z.isInterdit()) {
-
                 interdites++;
-
             } else {
-
                 autorisees++;
             }
         }
 
+        // construit les trois cartes de statistiques
         VBox total = statistique(
                 "Zones",
                 controller.getZones().size(),
-                "#FFFFFF");
+                "municipal-total");
 
         VBox vert = statistique(
                 "Sans restriction",
                 autorisees,
-                "#BEF264");
+                "municipal-autorise");
 
         VBox rouge = statistique(
                 "Avec restriction",
                 interdites,
-                "#FF7777");
+                "municipal-interdit");
 
-        HBox ligne = new HBox(10);
-
+        HBox ligne = new HBox(8, total, vert, rouge);
         ligne.setAlignment(Pos.CENTER);
-
-        ligne.getChildren().addAll(
-                total, vert, rouge);
 
         return ligne;
     }
 
+
+    // construit une carte contenant une statistique
     private VBox statistique(
             String texte,
             int nombre,
             String couleur) {
 
-        Label valeur = new Label(
-                String.valueOf(nombre));
-
-        valeur.setStyle(
-                "-fx-font-size: 25px;"
-                + "-fx-font-weight: bold;"
-                + "-fx-text-fill: " + couleur + ";");
+        Label valeur = new Label(String.valueOf(nombre));
+        valeur.getStyleClass().add("municipal-valeur");
 
         Label titre = new Label(texte);
-
         titre.setWrapText(true);
-
+        titre.setAlignment(Pos.CENTER);
         titre.setStyle("-fx-font-size: 11px;");
+        titre.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 
-        VBox bloc = new VBox(5);
-
-        bloc.setPadding(new Insets(10));
-
+        // regroupe la valeur et son titre dans une carte
+        VBox bloc = new VBox(5, valeur, titre);
         bloc.setAlignment(Pos.CENTER);
 
         bloc.setPrefWidth(110);
+        bloc.setMinWidth(0);
+        bloc.setMaxWidth(Double.MAX_VALUE);
 
-        bloc.setStyle(
-                "-fx-background-color: #252525;"
-                + "-fx-background-radius: 10;");
+        bloc.getStyleClass().addAll(
+                "municipal-statistique", couleur);
 
-        bloc.getChildren().addAll(
-                valeur, titre);
+        // permet aux trois cartes d'occuper la meme largeur
+        HBox.setHgrow(bloc, Priority.ALWAYS);
 
         return bloc;
     }
 
-    // Affichage d'une zone
-
+    // construit une fiche contenant les informations d'une zone
     private VBox ficheZone(Zone z) {
 
-        VBox fiche = new VBox(10);
+        VBox fiche = new VBox(9);
+        fiche.getStyleClass().add("municipal-carte");
+        fiche.setMaxWidth(Double.MAX_VALUE);
 
-        fiche.setPadding(new Insets(15));
-
-        fiche.setStyle(
-                "-fx-background-color: #252525;"
-                + "-fx-background-radius: 12;");
-
+        // affiche le nom de la zone avec une icone de localisation
         Label nom = new Label(z.getNom());
-
         nom.setWrapText(true);
+        nom.getStyleClass().add("municipal-nom");
+        nom.setGraphic(icone("citoyen-position.png", 20));
+        nom.setGraphicTextGap(8);
 
-        nom.setStyle(
-                "-fx-font-weight: bold;"
-                + "-fx-font-size: 18px;");
-
+        // affiche les coordonnees geographiques de la zone
         Label coordonnees = new Label(
-                z.getLatitude()
-                + ", "
-                + z.getLongitude());
+                String.format(java.util.Locale.US, "%.5f, %.5f",
+                        z.getLatitude(), z.getLongitude()));
+
+        coordonnees.getStyleClass().add("municipal-bienvenue");
 
         Label statut = new Label();
-
         statut.setWrapText(true);
+        statut.setMaxWidth(Double.MAX_VALUE);
 
+        statut.getStyleClass().add("municipal-statut");
+
+        // affiche la reglementation appliquee dans la zone
         if (z.isInterdit()) {
 
-            statut.setText(
-                    "Interdiction : "
-                    + z.getDebut()
-                    + " - "
-                    + z.getFin());
+            statut.setText("Interdiction : "
+                    + z.getDebut() + " - " + z.getFin());
 
-            statut.getStyleClass().add("erreur");
+            statut.getStyleClass().add("municipal-interdit");
+            statut.setGraphic(icone("citoyen-heure.png", 17));
 
         } else {
 
-            statut.setText(
-                    "Stationnement autorise");
-
-            statut.getStyleClass().add("succes");
+            statut.setText("Stationnement autorisé");
+            statut.getStyleClass().add("municipal-autorise");
         }
 
         fiche.getChildren().addAll(
                 nom, coordonnees, statut);
 
+        // affiche le motif uniquement pour les zones avec restriction
         if (z.isInterdit()) {
 
-            Label motif = new Label(
-                    "Motif : " + z.getMotif());
-
+            Label motif = new Label("Motif : " + z.getMotif());
             motif.setWrapText(true);
 
             fiche.getChildren().add(motif);
         }
 
-        Button modifier = bouton("Baddel el 9anoun");
+        // permet de modifier les regles de stationnement
+        Button modifier = bouton("Modifier");
+        modifier.getStyleClass().add("municipal-modifier");
+        modifier.setOnAction(e -> formulaire(z));
 
-        modifier.setOnAction(
-                e -> formulaire(z));
+        // permet de supprimer la zone apres confirmation
+        Button supprimer = bouton("Supprimer");
+        supprimer.getStyleClass().add("municipal-supprimer");
+        supprimer.setOnAction(e -> supprimerZone(z));
 
-        Button supprimer = bouton("Na77i zone");
+        modifier.setPrefWidth(150);
+        supprimer.setPrefWidth(150);
 
-        supprimer.getStyleClass().add("secondaire");
+        modifier.setMinWidth(0);
+        supprimer.setMinWidth(0);
 
-        supprimer.setOnAction(
-                e -> supprimerZone(z));
+        HBox.setHgrow(modifier, Priority.ALWAYS);
+        HBox.setHgrow(supprimer, Priority.ALWAYS);
 
-        fiche.getChildren().addAll(
-                modifier, supprimer);
+        // place les deux actions sur une seule ligne
+        HBox actions = new HBox(8, modifier, supprimer);
+
+        fiche.getChildren().add(actions);
 
         return fiche;
     }
@@ -275,7 +276,7 @@ public class EspaceMunicipal {
 
         if (texte.length() < 3) {
 
-            alerte("Da5el essem el rue");
+            alerte("Saisissez le nom de la rue");
 
             return;
         }
@@ -298,7 +299,7 @@ public class EspaceMunicipal {
 
                 chercher.setDisable(false);
 
-                chercher.setText("Lawwej 3al adresse");
+                chercher.setText("Rechercher l'adresse");
 
                 if (!nom.getText().trim().equals(texte)) {
 
@@ -349,7 +350,7 @@ public class EspaceMunicipal {
                 suggestions.getChildren().clear();
 
                 Label message = new Label(
-                        "Adresse selectionnee");
+                        "Adresse sélectionnée");
 
                 message.getStyleClass().add("succes");
 
@@ -363,7 +364,7 @@ public class EspaceMunicipal {
 
             Label message = new Label(
                     "Aucune adresse disponible. "
-                    + "Da5el les coordonnees manuellement.");
+                    + "Saisissez les coordonnées manuellement.");
 
             message.setWrapText(true);
 
@@ -381,7 +382,7 @@ public class EspaceMunicipal {
 
         TextField nom = new TextField();
 
-        nom.setPromptText("Essem el rue");
+        nom.setPromptText("Nom de la rue");
 
         TextField latitude = new TextField();
 
@@ -394,7 +395,7 @@ public class EspaceMunicipal {
         VBox suggestions = new VBox(5);
 
         CheckBox interdit =
-                new CheckBox("Mamnou3 taparki");
+                new CheckBox("Stationnement interdit");
 
         TextField debut = new TextField("08:00");
 
@@ -407,7 +408,7 @@ public class EspaceMunicipal {
 
         if (z == null) {
 
-            titre.setText("Zid zone");
+            titre.setText("Ajouter une zone");
 
             nom.textProperty().addListener(
                     (obs, ancien, nouveau) -> {
@@ -421,7 +422,7 @@ public class EspaceMunicipal {
 
         } else {
 
-            titre.setText("Baddel el 9anoun");
+            titre.setText("Modifier la réglementation");
 
             nom.setText(z.getNom());
 
@@ -478,7 +479,7 @@ public class EspaceMunicipal {
         // Recherche avec LocationIQ
 
         Button chercher = bouton(
-                "Lawwej 3al adresse");
+                "Rechercher l'adresse");
 
         chercher.getStyleClass().add("secondaire");
 
@@ -613,7 +614,7 @@ public class EspaceMunicipal {
             }
         });
 
-        Button retour = bouton("Arja3");
+        Button retour = bouton("← Retour");
 
         retour.getStyleClass().add("secondaire");
 
@@ -626,34 +627,82 @@ public class EspaceMunicipal {
 
         attribution.setManaged(z == null);
 
-        VBox contenu = new VBox(12);
+        // regroupe les champs des coordonnees sur une seule ligne
+        VBox blocLatitude = new VBox(5,
+                new Label("Latitude"), latitude);
 
-        contenu.setAlignment(Pos.CENTER);
+        VBox blocLongitude = new VBox(5,
+                new Label("Longitude"), longitude);
 
-        contenu.setPadding(new Insets(25));
+        blocLatitude.setMinWidth(0);
+        blocLongitude.setMinWidth(0);
 
-        contenu.getChildren().addAll(
-                titre,
+        HBox.setHgrow(blocLatitude, Priority.ALWAYS);
+        HBox.setHgrow(blocLongitude, Priority.ALWAYS);
+
+        HBox coordonnees = new HBox(10,
+                blocLatitude, blocLongitude);
+
+        // construit la carte de localisation
+        Label localisation = new Label("Localisation");
+        localisation.getStyleClass().add("sous-titre");
+        localisation.setGraphic(icone("citoyen-position.png", 22));
+
+        chercher.setGraphic(icone("citoyen-recherche.png", 18));
+        chercher.setGraphicTextGap(8);
+
+        VBox adresse = new VBox(10,
+                localisation,
                 new Label("Nom de la rue"),
                 nom,
                 chercher,
                 suggestions,
                 aide,
-                attribution,
-                new Label("Latitude"),
-                latitude,
-                new Label("Longitude"),
-                longitude,
+                coordonnees,
+                attribution);
+
+        adresse.getStyleClass().add("municipal-carte");
+
+        // regroupe les horaires de restriction
+        VBox blocDebut = new VBox(5,
+                new Label("Heure de début"), debut);
+
+        VBox blocFin = new VBox(5,
+                new Label("Heure de fin"), fin);
+
+        blocDebut.setMinWidth(0);
+        blocFin.setMinWidth(0);
+
+        HBox.setHgrow(blocDebut, Priority.ALWAYS);
+        HBox.setHgrow(blocFin, Priority.ALWAYS);
+
+        HBox horaires = new HBox(10, blocDebut, blocFin);
+
+        // construit la carte des regles de stationnement
+        Label regles = new Label("Réglementation");
+        regles.getStyleClass().add("sous-titre");
+        regles.setGraphic(icone("citoyen-heure.png", 22));
+
+        VBox restrictions = new VBox(10,
+                regles,
                 interdit,
-                new Label("Debut de l'interdiction"),
-                debut,
-                new Label("Fin de l'interdiction"),
-                fin,
+                horaires,
                 new Label("Motif"),
-                motif,
+                motif);
+
+        restrictions.getStyleClass().add("municipal-carte");
+
+        // assemble les deux cartes et les boutons
+        VBox contenu = new VBox(12);
+        contenu.setAlignment(Pos.TOP_CENTER);
+        contenu.setPadding(new Insets(16));
+
+        contenu.getChildren().addAll(
+                titre,
+                adresse,
+                restrictions,
                 enregistrer,
-                retour
-        );
+                retour);
 
         afficherPage(contenu);
     }
@@ -734,15 +783,37 @@ public class EspaceMunicipal {
 
     // Methodes utilitaires
 
+    // charge une icone depuis le dossier images
+    private ImageView icone(String nom, int taille) {
+
+        URL fichier = getClass().getResource("images/" + nom);
+
+        ImageView vue = new ImageView();
+
+        // verifie que l'image existe avant de la charger
+        if (fichier != null) {
+
+            vue.setImage(new Image(fichier.toExternalForm()));
+        }
+
+        // ajuste les dimensions en conservant les proportions
+        vue.setFitWidth(taille);
+        vue.setFitHeight(taille);
+        vue.setPreserveRatio(true);
+
+        return vue;
+    }
+
+    // construit un bouton adapte aux dimensions de l'interface
     private Button bouton(String texte) {
 
         Button b = new Button(texte);
 
         b.setPrefWidth(340);
-
-        b.setMinHeight(45);
-
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setMinHeight(36);
         b.setWrapText(true);
+        b.setGraphicTextGap(8);
 
         return b;
     }
@@ -757,6 +828,7 @@ public class EspaceMunicipal {
                 ScrollPane.ScrollBarPolicy.NEVER);
 
         VBox page = new VBox(scroll);
+        page.getStyleClass().add("municipal-page");
 
         VBox.setVgrow(scroll, Priority.ALWAYS);
 

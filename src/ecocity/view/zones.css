@@ -287,3 +287,152 @@
     -fx-background-radius: 12;
     -fx-font-weight: bold;
 }
+
+/* fond de l'espace municipal */
+
+.municipal-page,
+.municipal-page .scroll-pane,
+.municipal-page .scroll-pane > .viewport {
+    -fx-background-color: #F5F6F7;
+}
+
+.municipal-page .label {
+    -fx-text-fill: #141414;
+}
+
+.municipal-page .titre {
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.municipal-page .sous-titre {
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.municipal-page .municipal-bienvenue {
+    -fx-text-fill: #66716B;
+    -fx-font-size: 12px;
+}
+
+
+/* cartes des statistiques */
+
+.municipal-statistique {
+    -fx-background-radius: 12;
+    -fx-padding: 10;
+}
+
+.municipal-page .municipal-valeur {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.municipal-total {
+    -fx-background-color: #EAF8C5;
+}
+
+.municipal-autorise {
+    -fx-background-color: #E0F4DD;
+}
+
+.municipal-interdit {
+    -fx-background-color: #FCE5E3;
+}
+
+.municipal-page .municipal-total .label {
+    -fx-text-fill: #064D3B;
+}
+
+.municipal-page .municipal-autorise .label,
+.municipal-page .municipal-statut.municipal-autorise {
+    -fx-text-fill: #17663D;
+}
+
+.municipal-page .municipal-interdit .label,
+.municipal-page .municipal-statut.municipal-interdit {
+    -fx-text-fill: #C0392B;
+}
+
+
+/* cartes des zones et du formulaire */
+
+.municipal-carte {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #E1E6E2;
+    -fx-border-radius: 14;
+    -fx-padding: 12;
+}
+
+.municipal-page .municipal-nom {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.municipal-statut {
+    -fx-padding: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 12px;
+}
+
+
+/* boutons de l'espace municipal */
+
+.municipal-page .button {
+    -fx-background-color: #C4F52D;
+    -fx-text-fill: #141414;
+    -fx-background-radius: 10;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 10;
+    -fx-cursor: hand;
+}
+
+.municipal-page .button:hover {
+    -fx-background-color: #B1E523;
+}
+
+.municipal-page .secondaire {
+    -fx-background-color: white;
+    -fx-text-fill: #064D3B;
+    -fx-border-color: #DCE3DD;
+    -fx-border-radius: 10;
+}
+
+.municipal-page .municipal-modifier {
+    -fx-background-color: #EAF8C5;
+    -fx-text-fill: #064D3B;
+}
+
+.municipal-page .municipal-supprimer {
+    -fx-background-color: #FCE5E3;
+    -fx-text-fill: #C0392B;
+}
+
+.municipal-page .municipal-supprimer:hover {
+    -fx-background-color: #F5C5C5;
+}
+
+
+/* champs du formulaire */
+
+.municipal-page .text-field {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #DCE3DD;
+    -fx-border-radius: 8;
+    -fx-text-fill: #141414;
+    -fx-padding: 8;
+}
+
+.municipal-page .check-box {
+    -fx-text-fill: #141414;
+}
+
+.municipal-page .hyperlink {
+    -fx-text-fill: #064D3B;
+    -fx-font-size: 10px;
+}

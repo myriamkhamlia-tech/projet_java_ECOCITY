@@ -26,14 +26,18 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import javafx.scene.control.Separator;
 
-// gère la fenêtre principale de Win Nparki et la navigation entre ses écrans.
-public class Main extends Application implements NavigationZones {
+//gere la fenetre principale et la navigation entre les espaces
+//implemente les deux interfaces pour assurer la communication entre les vues
+public class Main extends Application
+     implements NavigationZones, NavigationParking {
 
     private Stage stage;
     private ParkingController controller;
 
     // ce champ vaut null quand aucun utilisateur n'est connecté.
     private Utilisateur utilisateurConnecte;
+   // conserve l'espace parking du citoyen pendant toute sa session
+    private EspaceParking espaceParking;
     private File fichier = new File("winnparki.dat");
 
     // initialise les données et affiche le premier écran au lancement de JavaFX.
@@ -538,19 +542,31 @@ private void verifierInscription(
 }
 
 
-    // ouvre la recherche de stationnement pour un citoyen connecté.
-    public void recherche() {
-        // renvoie au choix du profil si la session est absente ou si le rôle diffère.
-        if (utilisateurConnecte == null
-                || !"Citoyen".equals(utilisateurConnecte.getRole())) {
-            deconnexion();
-            return;
-        }
-
-        // la vue reçoit le contrôleur, le compte connecté et l'accès à la navigation.
-        EspaceCitoyen espace = new EspaceCitoyen(controller, utilisateurConnecte, this);
-        espace.afficher();
-    }
+		//ouvre l'espace citoyen apres la verification de son profil
+		public void recherche() {
+		
+		 // verifie qu'un citoyen est bien connecte
+		 if (utilisateurConnecte == null
+		         || !"Citoyen".equals(utilisateurConnecte.getRole())) {
+		
+		     // revient au choix du profil si l'utilisateur n'est pas autorise
+		     deconnexion();
+		     return;
+		 }
+		
+		 // initialise l'espace parking lors du premier acces du citoyen
+		 if (espaceParking == null) {
+		     espaceParking = new EspaceParking(
+		             controller, utilisateurConnecte, this);
+		 }
+		
+		 // transmet le controleur et le compte connecte a l'espace citoyen
+		 EspaceCitoyen espace = new EspaceCitoyen(
+		         controller, utilisateurConnecte, this);
+		
+		 // affiche l'interface de recherche de stationnement
+		 espace.afficher();
+		}
 
     // ouvre l'espace municipal après avoir vérifié que le compte a le rôle Baladiya.
     public void baladiya() {
@@ -564,90 +580,120 @@ private void verifierInscription(
         espace.afficher();
     }
 
-    // affiche l'accueil du gestionnaire après avoir vérifié son rôle.
+ // ouvre l'espace reserve au gestionnaire du parking
     public void gestion() {
+
+        // verifie que l'utilisateur connecte possede le role gestionnaire
         if (utilisateurConnecte == null
                 || !"Gestionnaire".equals(utilisateurConnecte.getRole())) {
+
+            // empeche les autres profils d'acceder a cet espace
             deconnexion();
             return;
         }
 
-        ImageView logo = icone("location.png", 75);
-        Label titre = new Label("Espace gestionnaire");
-        titre.getStyleClass().add("titre");
-        Label bienvenue = new Label("Marhbe " + utilisateurConnecte.getNom());
-        Label message = new Label("Gestion du parking");
+        // cree l'espace gestionnaire avec le controleur et le compte connecte
+        EspaceGestionnaire espace = new EspaceGestionnaire(
+                controller, utilisateurConnecte, this);
 
-        // informe le gestionnaire que les outils de gestion sont en cours d'intégration.
-        Label information = new Label("Fonctionnalite en cours d'integration.");
-        information.setWrapText(true);
-
-        Button quitter = bouton("Deconnexion");
-        quitter.setOnAction(e -> {
-            deconnexion();
-        });
-
-        VBox contenu = new VBox(20);
-        contenu.setAlignment(Pos.CENTER);
-        contenu.setPadding(new Insets(30));
-        contenu.getChildren().addAll(logo, titre, bienvenue, message, information, quitter);
-
-        afficher(contenu);
+        // affiche le plan du parking et les outils de gestion
+        espace.afficher();
     }
 
-    // reçoit la position et le créneau demandés pour rechercher les parkings proches.
+ // permet au citoyen de consulter les parkings proches de sa position
     @Override
     public void ouvrirParkings(
             double latitude,
             double longitude,
             LocalDateTime arrivee,
             int minutes) {
+
+        // verifie que la recherche est effectuee par un citoyen connecte
         if (utilisateurConnecte == null
                 || !"Citoyen".equals(utilisateurConnecte.getRole())) {
+
             return;
         }
 
-        // affiche une boîte d'information pendant l'intégration de la recherche.
-        Alert alerte = new Alert(Alert.AlertType.INFORMATION);
-        alerte.setTitle("Win Nparki ?");
-        alerte.setHeaderText("Parkinget a9reb lik");
-        alerte.setContentText("Fonctionnalite en cours d'integration.");
-        alerte.showAndWait();
+        // transmet les coordonnees de la position recherchee
+        // transmet aussi la date d'arrivee et la duree du stationnement
+        espaceParking.afficher(
+                latitude, longitude, arrivee, minutes);
     }
 
-    // affiche le message de la rubrique « Mes tickets » pour un citoyen connecté.
+ // permet au citoyen de consulter ses reservations et ses tickets
     @Override
     public void ouvrirTickets() {
+
+        // reserve l'acces aux tickets aux citoyens connectes
         if (utilisateurConnecte == null
                 || !"Citoyen".equals(utilisateurConnecte.getRole())) {
+
             return;
         }
 
-        Alert alerte = new Alert(Alert.AlertType.INFORMATION);
-        alerte.setTitle("Win Nparki ?");
-        alerte.setHeaderText("Mes tickets");
-        alerte.setContentText("Fonctionnalite en cours d'integration.");
-        alerte.showAndWait();
+        // affiche les tickets associes au compte du citoyen
+        espaceParking.afficherTickets();
     }
 
-    // renvoie null en attendant l'intégration du panneau de stationnement actif.
+ // recupere le panneau du stationnement en cours du citoyen
     @Override
     public VBox stationnementActif() {
-        return null;
+
+        // verifie la session du citoyen et l'existence de son espace parking
+        if (utilisateurConnecte == null
+                || !"Citoyen".equals(utilisateurConnecte.getRole())
+                || espaceParking == null) {
+
+            // aucun panneau ne doit etre affiche si les conditions ne sont pas respectees
+            return null;
+        }
+
+        // recupere le panneau contenant les informations du stationnement
+        // permet d'afficher le chronometre directement dans l'espace citoyen
+        // renvoie null si le citoyen ne possede aucun stationnement actif
+        return espaceParking.stationnementActif();
     }
 
+ // permet de revenir a l'espace citoyen depuis les interfaces parking
+    @Override
+    public void retourCitoyen() {
+
+        // ouvre de nouveau la page de recherche du citoyen
+        recherche();
+    }
+
+
+    // permet d'acceder a l'espace de gestion du parking
+    @Override
+    public void ouvrirGestionnaire() {
+
+        // appelle la methode qui verifie le profil et affiche son espace
+        gestion();
+    }
+    
+ // ferme la session de l'utilisateur connecte
+    @Override
+    public void deconnexion() {
+
+        // efface le compte actuellement connecte
+        utilisateurConnecte = null;
+
+        // reinitialise l'espace parking pour ne pas conserver
+        // les informations du citoyen de la session precedente
+        espaceParking = null;
+
+        // revient a la page de selection des profils
+        accueil();
+    }
+    
     // ouvre le lien dans le navigateur par défaut via les services JavaFX.
     @Override
     public void ouvrirLien(String url) {
         getHostServices().showDocument(url);
     }
 
-    // efface le compte de la session puis revient au choix du profil.
-    @Override
-    public void deconnexion() {
-        utilisateurConnecte = null;
-        accueil();
-    }
+   
 
     // applique les mêmes dimensions préférées aux boutons simples.
     private Button bouton(String texte) {
