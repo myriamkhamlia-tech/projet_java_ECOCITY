@@ -12,6 +12,7 @@ import java.util.Locale;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.geometry.Pos;
 
 public class EspaceParking {
     private ParkingController controller;
@@ -180,11 +181,14 @@ public class EspaceParking {
             }
         });
 
+        // permet de revenir a la liste des parkings
         Button retour = secondaire("Retour aux parkings");
         retour.setOnAction(e -> afficherListe());
         retour.getStyleClass().add("parking-retour");
 
-        contenu.getChildren().addAll(info(p.getAdresse()), route, plan,
+        // regroupe le plan et les informations de reservation
+        contenu.getChildren().addAll(
+                info(p.getAdresse()), route, plan,
                 details, info("Tarif horaire : "
                 + prix(p.getTarifHoraireMillimes())),
                 new Label("Date d'arrivée"), jour,
@@ -192,16 +196,7 @@ public class EspaceParking {
                 new Label("Durée du stationnement (min)"), duree,
                 total, reserver, retour);
 
-        ajouterNavigation(contenu);
-        afficherPage(contenu);
-        contenu.getChildren().addAll(info(p.getAdresse()), route, plan,
-                details, info("Tarif horaire : "
-                + prix(p.getTarifHoraireMillimes())),
-                new Label("Date d'arrivée"), jour,
-                new Label("Heure d'arrivée"), heure,
-                new Label("Durée du stationnement (min)"), duree,
-                total, reserver, retour);
-
+        // ajoute la navigation et affiche la page
         ajouterNavigation(contenu);
         afficherPage(contenu);
     }
@@ -328,17 +323,18 @@ public class EspaceParking {
                     info("Fin prevue : " + date(t.getDateFin())));
         }
 
+        // affiche le temps restant si le stationnement est actif
         if (r.getEtat() == Reservation.Etat.ACTIVE && t != null) {
-            Chronometre chrono = new Chronometre(t, true);
-            chrono.getStyleClass().add("chrono-personnel");
 
             fiche.getChildren().addAll(
-                    new Label("Temps restant"), chrono,
-                    info("La place reste occupee jusqu'a la sortie validee."));
+                    blocChronometre(t),
+                    info("La place reste occupée jusqu'à la sortie validée."));
 
+        // informe le citoyen si son stationnement n'a pas encore commence
         } else if (r.getEtat() == Reservation.Etat.RESERVEE) {
+
             fiche.getChildren().add(
-                    info("Le chrono demarre a l'entree reelle."));
+                    info("Le chronomètre démarre à l'entrée réelle."));
         }
 
         contenu.getChildren().add(fiche);
@@ -378,33 +374,64 @@ public class EspaceParking {
         afficherPage(contenu);
     }
 
-    // Bloc appele par l'espace citoyen de Mariem
+    // construit la fiche du stationnement actif dans l'espace citoyen
     public VBox stationnementActif() {
+
+        // recupere la reservation active du citoyen connecte
         Reservation r = controller.ticket((Citoyen) citoyen);
 
+        // verifie que le citoyen possede un stationnement actif
         if (r == null || r.getEtat() != Reservation.Etat.ACTIVE) {
             return null;
         }
 
+        // cree la fiche et applique le style des parkings
         VBox fiche = carte();
-        fiche.getStylesheets().add(getClass().getResource("parkings.css")
-                .toExternalForm());
 
-        Chronometre chrono = new Chronometre(
-                r.getTicket(), true);
-        chrono.getStyleClass().add("chrono-personnel");
+        fiche.getStylesheets().add(getClass()
+                .getResource("parkings.css").toExternalForm());
 
+        // permet de consulter les informations completes du ticket
         Button voir = bouton("Voir mon ticket");
         voir.setOnAction(e -> afficherTicket(r));
 
-        fiche.getChildren().addAll(titre("Stationnement en cours"),
+        // regroupe le nom du parking et le numero de la place
+        // affiche le chronometre dans son cercle
+        fiche.getChildren().addAll(
+                titre("Stationnement en cours"),
                 info(r.getParking().getNom() + " | P"
                         + r.getPlace().getNumero()),
-                new Label("Wa9t elli mezellek"), chrono, voir);
+                blocChronometre(r.getTicket()),
+                voir);
 
         return fiche;
     }
+ // construit le bloc graphique du temps restant
+    private VBox blocChronometre(Ticket ticket) {
 
+        // cree le chronometre a partir du ticket actif
+        Chronometre chrono = new Chronometre(ticket, true);
+        chrono.getStyleClass().add("chrono-personnel");
+
+        Label texte = new Label("Temps restant");
+
+        // place le chronometre et son titre dans un cercle
+        VBox cercle = new VBox(8, texte, chrono);
+        cercle.setAlignment(Pos.CENTER);
+
+        cercle.setMinSize(180, 180);
+        cercle.setPrefSize(180, 180);
+        cercle.setMaxSize(180, 180);
+
+        cercle.getStyleClass().add("chrono-cercle");
+
+        // centre le cercle dans la fiche de stationnement
+        VBox bloc = new VBox(cercle);
+        bloc.setAlignment(Pos.CENTER);
+
+        return bloc;
+    }
+    
     // Methodes utilitaires
     private String prix(long millimes) {
         return String.format(Locale.US, "%.3f DT", millimes / 1000.0);

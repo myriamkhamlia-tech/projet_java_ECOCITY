@@ -217,3 +217,30 @@
     -fx-font-weight: normal;
     -fx-padding: 6;
 }
+
+/* cercle du chronometre personnel */
+
+.chrono-cercle {
+    -fx-background-color: #064D3B;
+    -fx-background-radius: 100;
+    -fx-border-color: #C4F52D;
+    -fx-border-radius: 100;
+    -fx-border-width: 5;
+    -fx-padding: 15;
+}
+
+.parking-card .chrono-cercle .label {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+
+.parking-card .chrono-cercle .chrono-personnel {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C4F52D;
+}
+
+.parking-card .chrono-cercle .chrono-alerte {
+    -fx-text-fill: #FFCC66;
+    -fx-font-size: 16px;
+}
