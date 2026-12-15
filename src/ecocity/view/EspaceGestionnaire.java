@@ -95,8 +95,8 @@ public class EspaceGestionnaire {
             entree.setOnAction(e -> entrer(r));
             fiche.getChildren().add(entree);
         } else if (r.getEtat() == Reservation.Etat.ACTIVE) {
-            Chronometre chrono = new Chronometre(
-                    r.getTicket()::tempsRestant, false);
+        	Chronometre chrono = new Chronometre(
+        	        r.getTicket(), false);
             chrono.getStyleClass().add("chrono-personnel");
             Button sortie = bouton("Valider la sortie");
             sortie.setOnAction(e -> sortir(r));

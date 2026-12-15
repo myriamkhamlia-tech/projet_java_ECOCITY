@@ -116,7 +116,7 @@ public class EspaceParking {
 
                 if (place.getEtat() == Place.Etat.OCCUPEE) {
                     details.getChildren().addAll(
-                            new Chronometre(place::tempsRestant, false),
+                            new Chronometre(place, false),
                             info("La sortie doit etre confirmee par le gestionnaire."));
                 } else {
                     details.getChildren().add(
@@ -275,7 +275,7 @@ public class EspaceParking {
 
             if (r.getEtat() == Reservation.Etat.ACTIVE) {
                 fiche.getChildren().add(new Chronometre(
-                        r.getTicket()::tempsRestant, true));
+                        r.getTicket(), true));
             }
 
             Button voir = bouton("Voir ticket " + r.getId());
@@ -318,7 +318,7 @@ public class EspaceParking {
         }
 
         if (r.getEtat() == Reservation.Etat.ACTIVE && t != null) {
-            Chronometre chrono = new Chronometre(t::tempsRestant, true);
+            Chronometre chrono = new Chronometre(t, true);
             chrono.getStyleClass().add("chrono-personnel");
 
             fiche.getChildren().addAll(
@@ -380,7 +380,7 @@ public class EspaceParking {
                 .toExternalForm());
 
         Chronometre chrono = new Chronometre(
-                r.getTicket()::tempsRestant, true);
+                r.getTicket(), true);
         chrono.getStyleClass().add("chrono-personnel");
 
         Button voir = bouton("Voir mon ticket");

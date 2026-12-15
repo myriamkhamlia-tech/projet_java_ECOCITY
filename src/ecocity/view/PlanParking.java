@@ -137,9 +137,7 @@ public class PlanParking extends VBox {
                 contenu.getChildren().add(new Label("Auto"));
             }
 
-            Chronometre chrono =
-                new Chronometre(p::tempsRestant, false);
-
+            Chronometre chrono = new Chronometre(p, false);
             chrono.setMaxWidth(68);
             chrono.setMinWidth(0);
 
